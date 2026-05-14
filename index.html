@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThermoServer — Sistema de Enfriamiento Óptimo</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080d14;
+      --surface: #0d1520;
+      --surface2: #111c2d;
+      --surface3: #162236;
+      --border: #1e3048;
+      --border2: #243a56;
+      --accent: #00d4ff;
+      --accent2: #0099cc;
+      --green: #00ff9d;
+      --green2: #00cc7a;
+      --yellow: #ffd700;
+      --orange: #ff8c42;
+      --red: #ff4757;
+      --text: #e8f4fd;
+      --text2: #7ea8c9;
+      --text3: #4a6d8c;
+      --glow: 0 0 20px rgba(0, 212, 255, 0.15);
+      --glow-green: 0 0 20px rgba(0, 255, 157, 0.15);
+      --mono: 'JetBrains Mono', monospace;
+      --display: 'Syne', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative;
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 13, 20, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--green));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .logo-text {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-text span {
+      color: var(--accent);
+    }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text3);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    /* ── NAV TABS ── */
+    .nav-tabs {
+      display: flex;
+      gap: 2px;
+      padding: 0 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 10;
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      padding: 12px 20px;
+      font-size: 11px;
+      font-family: var(--mono);
+      font-weight: 500;
+      color: var(--text3);
+      cursor: pointer;
+      border: none;
+      background: none;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .nav-tab:hover {
+      color: var(--text2);
+    }
+
+    .nav-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ── LAYOUT ── */
+    .app {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      height: calc(100vh - 110px);
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .sidebar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 2px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--text3);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .param-group {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .param-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .param-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .param-label {
+      font-size: 10px;
+      color: var(--text2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .param-value {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--border2);
+      border-radius: 2px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      background: var(--surface3);
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 7px 10px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.1);
+    }
+
+    select option {
+      background: var(--surface2);
+    }
+
+    .run-btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border: none;
+      border-radius: 8px;
+      color: var(--bg);
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+    }
+
+    .run-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(0, 212, 255, 0.4);
+    }
+
+    .run-btn:active {
+      transform: translateY(0);
+    }
+
+    /* ── MAIN AREA ── */
+    .main {
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .main::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .main::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .main::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 2px;
+    }
+
+    /* ── PANELS ── */
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: contents;
+    }
+
+    /* ── KPI CARDS ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+
+    .kpi-card.green::before {
+      background: linear-gradient(90deg, var(--green), transparent);
+    }
+
+    .kpi-card.yellow::before {
+      background: linear-gradient(90deg, var(--yellow), transparent);
+    }
+
+    .kpi-card.orange::before {
+      background: linear-gradient(90deg, var(--orange), transparent);
+    }
+
+    .kpi-card.red::before {
+      background: linear-gradient(90deg, var(--red), transparent);
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      color: var(--text3);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-family: var(--display);
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .kpi-unit {
+      font-size: 12px;
+      color: var(--text2);
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 10px;
+      color: var(--text3);
+      margin-top: 6px;
+    }
+
+    /* ── CHART CONTAINER ── */
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .chart-title {
+      font-family: var(--display);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .chart-subtitle {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 2px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text2);
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    canvas {
+      width: 100% !important;
+      border-radius: 4px;
+    }
+
+    /* ── TABLE ── */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--display);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-family: var(--mono);
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(0, 212, 255, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+    }
+
+    .badge.green {
+      background: rgba(0, 255, 157, 0.1);
+      color: var(--green);
+      border-color: rgba(0, 255, 157, 0.2);
+    }
+
+    .badge.red {
+      background: rgba(255, 71, 87, 0.1);
+      color: var(--red);
+      border-color: rgba(255, 71, 87, 0.2);
+    }
+
+    .badge.yellow {
+      background: rgba(255, 215, 0, 0.1);
+      color: var(--yellow);
+      border-color: rgba(255, 215, 0, 0.2);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .data-table th {
+      padding: 10px 16px;
+      text-align: left;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text3);
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table td {
+      padding: 9px 16px;
+      border-bottom: 1px solid rgba(30, 48, 72, 0.5);
+      color: var(--text2);
+      font-family: var(--mono);
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tr:hover td {
+      background: rgba(0, 212, 255, 0.03);
+    }
+
+    .val-accent {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .val-green {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .val-red {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .val-yellow {
+      color: var(--yellow);
+      font-weight: 600;
+    }
+
+    /* ── ALERT BAR ── */
+    .alert-bar {
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      border: 1px solid;
+    }
+
+    .alert-bar.show {
+      display: flex;
+    }
+
+    .alert-bar.safe {
+      background: rgba(0, 255, 157, 0.05);
+      border-color: rgba(0, 255, 157, 0.3);
+      color: var(--green);
+    }
+
+    .alert-bar.warning {
+      background: rgba(255, 215, 0, 0.05);
+      border-color: rgba(255, 215, 0, 0.3);
+      color: var(--yellow);
+    }
+
+    .alert-bar.danger {
+      background: rgba(255, 71, 87, 0.05);
+      border-color: rgba(255, 71, 87, 0.3);
+      color: var(--red);
+    }
+
+    /* ── TWO COL ── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* ── FORMULA BOX ── */
+    .formula-box {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 12px 16px;
+      font-size: 12px;
+      line-height: 1.8;
+      color: var(--text2);
+      font-family: var(--mono);
+    }
+
+    .formula-box .formula-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    /* ── TERMINAL OUTPUT ── */
+    .terminal {
+      background: #05090e;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 11px;
+      line-height: 1.8;
+      color: var(--green2);
+      font-family: var(--mono);
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .terminal .t-acc {
+      color: var(--accent);
+    }
+
+    .terminal .t-warn {
+      color: var(--yellow);
+    }
+
+    .terminal .t-err {
+      color: var(--red);
+    }
+
+    .terminal .t-dim {
+      color: var(--text3);
+    }
+
+    /* ── GAUGE ── */
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── SCROLLBAR IN TABLE ── */
+    .table-scroll {
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .table-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: var(--border2);
+    }
+
+    /* ── LOADING ── */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 13, 20, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .loading-overlay.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid var(--border2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .two-col,
+      .three-col {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="loading-overlay" id="loader">
+    <div style="text-align:center">
+      <div class="spinner"></div>
+      <div style="margin-top:12px;font-size:11px;color:var(--text3)">Calculando...</div>
+    </div>
+  </div>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🌡️</div>
+      <div>
+        <div class="logo-text">Thermo<span>Server</span></div>
+        <div style="font-size:10px;color:var(--text3);letter-spacing:1px">UTB — MÉTODOS NUMÉRICOS</div>
+      </div>
+    </div>
+    <div class="header-status">
+      <div class="status-dot"></div>
+      <span>Sistema activo</span>
+      <span style="color:var(--border2);margin:0 6px">|</span>
+      <span id="hdr-time">--</span>
+      <span style="color:var(--border2);margin:0 6px">|</span>
+      <span style="color:var(--text2)">Dilson & Nilson Rivera — UTB 2025</span>
+    </div>
+  </header>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+    <button class="nav-tab" onclick="switchTab('biseccion')">⚡ Bisección</button>
+    <button class="nav-tab" onclick="switchTab('edo')">📈 EDO / RK4</button>
+    <button class="nav-tab" onclick="switchTab('integracion')">∫ Integración</button>
+    <button class="nav-tab" onclick="switchTab('diferenciacion')">∂ Diferenciación</button>
+    <button class="nav-tab" style="color:var(--yellow); font-weight:700" onclick="switchTab('costos')">💰 Costos 24h</button>
+  </div>
+
+  <div class="app">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div>
+        <div class="section-label">⚙ Parámetros del Sistema</div>
+        <div class="param-group">
+          <div class="param-row">
+            <div class="param-label">
+              <span>Servidores activos</span>
+              <span class="param-value" id="lbl-servers">10</span>
+            </div>
+            <input type="range" id="sl-servers" min="1" max="50" value="10"
+              oninput="document.getElementById('lbl-servers').textContent=this.value">
+          </div>
+          <div class="param-row">
+            <div class="param-label">
+              <span>Carga CPU (%)</span>
+              <span class="param-value" id="lbl-cpu">70</span>
+            </div>
+            <input type="range" id="sl-cpu" min="10" max="100" value="70"
+              oninput="document.getElementById('lbl-cpu').textContent=this.value">
+          </div>
+          <div class="param-row">
+            <div class="param-label">
+              <span>Potencia por servidor (W)</span>
+              <span class="param-value" id="lbl-pwr">400</span>
+            </div>
+            <input type="range" id="sl-pwr" min="100" max="800" step="50" value="400"
+              oninput="document.getElementById('lbl-pwr').textContent=this.value">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">🌡 Temperatura</div>
+        <div class="param-group">
+          <div class="param-row">
+            <div class="param-label">
+              <span>Temp. ambiente (°C)</span>
+              <span class="param-value" id="lbl-tamb">28</span>
+            </div>
+            <input type="range" id="sl-tamb" min="18" max="40" value="28"
+              oninput="document.getElementById('lbl-tamb').textContent=this.value">
+          </div>
+          <div class="param-row">
+            <div class="param-label">
+              <span>Temp. objetivo AC (°C)</span>
+              <span class="param-value" id="lbl-tset">22</span>
+            </div>
+            <input type="range" id="sl-tset" min="16" max="30" value="22"
+              oninput="document.getElementById('lbl-tset').textContent=this.value">
+          </div>
+          <div class="param-row">
+            <div class="param-label">
+              <span>Temp. inicial sala (°C)</span>
+              <span class="param-value" id="lbl-t0">30</span>
+            </div>
+            <input type="range" id="sl-t0" min="18" max="45" value="30"
+              oninput="document.getElementById('lbl-t0').textContent=this.value">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">❄ Sistema de Enfriamiento</div>
+        <div class="param-group">
+          <div class="param-row">
+            <div class="param-label">
+              <span>Coef. AC (W/°C)</span>
+              <span class="param-value" id="lbl-kac">500</span>
+            </div>
+            <input type="range" id="sl-kac" min="100" max="2000" step="50" value="500"
+              oninput="document.getElementById('lbl-kac').textContent=this.value">
+          </div>
+          <div class="param-row">
+            <div class="param-label">
+              <span>Cap. térmica sala (J/°C)</span>
+              <span class="param-value" id="lbl-mc">50000</span>
+            </div>
+            <input type="range" id="sl-mc" min="10000" max="200000" step="5000" value="50000"
+              oninput="document.getElementById('lbl-mc').textContent=this.value">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">🔬 Métodos Numéricos</div>
+        <div class="param-group">
+          <div class="param-row">
+            <div class="param-label"><span>Método EDO</span></div>
+            <select id="sel-method">
+              <option value="rk4">Runge-Kutta 4° Orden</option>
+              <option value="euler">Euler</option>
+            </select>
+          </div>
+          <div class="param-row">
+            <div class="param-label">
+              <span>Δt paso (seg)</span>
+              <span class="param-value" id="lbl-dt">60</span>
+            </div>
+            <input type="range" id="sl-dt" min="10" max="300" step="10" value="60"
+              oninput="document.getElementById('lbl-dt').textContent=this.value">
+          </div>
+          <div class="param-row">
+            <div class="param-label">
+              <span>Duración simulación (h)</span>
+              <span class="param-value" id="lbl-dur">8</span>
+            </div>
+            <input type="range" id="sl-dur" min="1" max="24" value="8"
+              oninput="document.getElementById('lbl-dur').textContent=this.value">
+          </div>
+          <div class="param-row">
+            <div class="param-label"><span>Método integración</span></div>
+            <select id="sel-integ">
+              <option value="simpson">Simpson 1/3</option>
+              <option value="trapecio">Trapecio</option>
+            </select>
+          </div>
+          <div class="param-row">
+            <div class="param-label">
+              <span>Tolerancia bisección (%)</span>
+              <span class="param-value" id="lbl-tol">0.01</span>
+            </div>
+            <input type="range" id="sl-tol" min="0.001" max="1" step="0.001" value="0.01"
+              oninput="document.getElementById('lbl-tol').textContent=Number.parseFloat(this.value).toFixed(3)">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">📥 Carga variable U(t)</div>
+        <div class="param-group">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Carga por tiempo: CSV con columnas <strong>time_min,util</strong> (util entre 0 y 1).</div>
+          <input type="file" id="file-ut" accept="text/csv" />
+          <div id="ut-preview" style="margin-top:8px;font-size:11px;color:var(--text2)"></div>
+          <div style="margin-top:8px;font-size:11px;color:var(--text3)">Modo de uso: la serie se interpolará linealmente. Si no se carga archivo, se usa la carga constante desde el slider 'Carga CPU'.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">❄ COP (modelo AC)</div>
+        <div class="param-group">
+          <div class="param-row">
+            <div class="param-label"><span>Modelo COP</span></div>
+            <select id="sel-cop-model">
+              <option value="simple">Simple (base + pendiente)</option>
+              <option value="table">Tabla COP vs T_set (CSV)</option>
+            </select>
+          </div>
+          <div id="cop-simple" class="param-row">
+            <div class="param-label"><span>COP base (a 18°C)</span><span class="param-value" id="lbl-copbase">3.0</span></div>
+            <input type="range" id="sl-copbase" min="1.0" max="5.0" step="0.1" value="3.0" oninput="document.getElementById('lbl-copbase').textContent=this.value">
+            <div class="param-label" style="margin-top:6px"><span>Pendiente COP por °C</span><span class="param-value" id="lbl-copslope">0.15</span></div>
+            <input type="range" id="sl-copslope" min="-0.5" max="0.5" step="0.01" value="0.15" oninput="document.getElementById('lbl-copslope').textContent=this.value">
+          </div>
+          <div id="cop-table" style="display:none">
+            <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Suba un CSV con columnas <strong>T_set,COP</strong> (°C,COP).</div>
+            <input type="file" id="file-coptable" accept="text/csv" />
+            <div id="cop-preview" style="margin-top:8px;font-size:11px;color:var(--text2)"></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">💰 Finanzas</div>
+        <div class="param-group">
+          <div class="param-row">
+            <div class="param-label">
+              <span>Tarifa eléctrica ($/kWh)</span>
+              <span class="param-value" id="lbl-tarifa">850</span>
+            </div>
+            <input type="range" id="sl-tarifa" min="200" max="1500" step="50" value="850"
+              oninput="document.getElementById('lbl-tarifa').textContent=this.value">
+          </div>
+        </div>
+      </div>
+
+      <button class="run-btn" onclick="runAll()">▶ CALCULAR TODO</button>
+
+      <div>
+        <div class="section-label">⚙️ Ajustes avanzados</div>
+        <div class="param-group">
+          <div class="param-row">
+            <div class="param-label">
+              <span>Resolución máxima gráficos (puntos)</span>
+              <span class="param-value" id="lbl-maxpuntos">600</span>
+            </div>
+            <input type="range" id="sl-maxpuntos" min="100" max="5000" step="50" value="600">
+          </div>
+          <div class="param-row">
+            <div class="param-label">
+              <span>Límite pasos simulación</span>
+              <span class="param-value" id="lbl-maxpasos">10000</span>
+            </div>
+            <input type="range" id="sl-maxpasos" min="1000" max="50000" step="500" value="10000">
+          </div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="run-btn" style="padding:8px;font-size:12px" onclick="exportResults()">📤 Exportar resultados</button>
+              <button class="run-btn" style="padding:8px;font-size:12px;background:#333;color:var(--text)" onclick="resetDefaults()">♻️ Restablecer valores</button>
+            </div>
+        </div>
+      </div>
+
+      <div id="alert-box" class="alert-bar">
+        <span id="alert-icon">⚠</span>
+        <span id="alert-msg">--</span>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main" id="main-content">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div class="panel active" id="panel-dashboard">
+
+        <div class="kpi-grid">
+          <div class="kpi-card" id="kpi-teq">
+            <div class="kpi-label">Temp. Equilibrio</div>
+            <div class="kpi-value" id="kv-teq" style="color:var(--accent)">--</div>
+            <div class="kpi-unit">°C</div>
+            <div class="kpi-sub" id="ks-teq">Bisección</div>
+          </div>
+          <div class="kpi-card green" id="kpi-tmax">
+            <div class="kpi-label">Temp. Máxima</div>
+            <div class="kpi-value" id="kv-tmax" style="color:var(--green)">--</div>
+            <div class="kpi-unit">°C</div>
+            <div class="kpi-sub" id="ks-tmax">Simulación EDO</div>
+          </div>
+          <div class="kpi-card yellow" id="kpi-energy">
+            <div class="kpi-label">Energía Disipada</div>
+            <div class="kpi-value" id="kv-energy" style="color:var(--yellow)">--</div>
+            <div class="kpi-unit">kWh</div>
+            <div class="kpi-sub" id="ks-energy">Integración numérica</div>
+          </div>
+          <div class="kpi-card orange" id="kpi-drate">
+            <div class="kpi-label">Tasa Máx. dT/dt</div>
+            <div class="kpi-value" id="kv-drate" style="color:var(--orange)">--</div>
+            <div class="kpi-unit">°C/min</div>
+            <div class="kpi-sub">Diferenciación numérica</div>
+          </div>
+        </div>
+
+        <div id="alert-dash" class="alert-bar" style="margin-top:0"></div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Evolución Térmica — Simulación Completa</div>
+              <div class="chart-subtitle">Temperatura de la sala vs tiempo de simulación</div>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--accent)"></div>Temperatura sala
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--red);opacity:0.6"></div>Límite crítico (27°C)
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--green);opacity:0.6"></div>T. equilibrio
+              </div>
+            </div>
+          </div>
+          <canvas id="chart-main" height="200"></canvas>
+        </div>
+
+        <div class="two-col">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Calor Generado vs Enfriamiento</div>
+                <div class="chart-subtitle">Balance de potencia térmica [W]</div>
+              </div>
+            </div>
+            <canvas id="chart-balance" height="180"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Tasa de Cambio dT/dt</div>
+                <div class="chart-subtitle">Diferenciación numérica [°C/min]</div>
+              </div>
+            </div>
+            <canvas id="chart-deriv" height="180"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ══ BISECCIÓN ══ -->
+      <div class="panel" id="panel-biseccion">
+        <div class="two-col">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Función Térmica f(T)</div>
+                <div class="chart-subtitle">f(T) = Q_gen − Q_cool(T) — La raíz es T_equilibrio</div>
+              </div>
+            </div>
+            <canvas id="chart-bisec-fn" height="220"></canvas>
+          </div>
+          <div>
+            <div class="formula-box" style="margin-bottom:12px">
+              <div class="formula-title">Método de Bisección</div>
+              <div>f(T) = Q_gen − k_AC · (T − T_set)</div>
+              <div style="margin-top:4px;color:var(--text3)">Se busca T* tal que f(T*) = 0</div>
+              <div style="margin-top:8px">T_medio = (a + b) / 2</div>
+              <div>Error = |T_nuevo − T_ant| / |T_nuevo| × 100%</div>
+            </div>
+            <div class="kpi-card" style="margin-bottom:12px">
+              <div class="kpi-label">Temperatura de Equilibrio (Raíz)</div>
+              <div class="kpi-value" id="bs-teq" style="color:var(--accent)">--</div>
+              <div class="kpi-unit">°C</div>
+            </div>
+            <div class="two-col">
+              <div class="kpi-card green">
+                <div class="kpi-label">Iteraciones</div>
+                <div class="kpi-value" id="bs-iters" style="color:var(--green)">--</div>
+              </div>
+              <div class="kpi-card yellow">
+                <div class="kpi-label">Error Final</div>
+                <div class="kpi-value" id="bs-err" style="color:var(--yellow);font-size:20px">--</div>
+                <div class="kpi-unit">%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Convergencia del Error por Iteración</div>
+            </div>
+            <span class="badge" id="bs-conv-badge">--</span>
+          </div>
+          <canvas id="chart-bisec-conv" height="160"></canvas>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            Tabla de Iteraciones — Bisección
+            <span class="badge" id="bs-badge">0 iteraciones</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Iter</th>
+                  <th>a</th>
+                  <th>b</th>
+                  <th>T_medio (°C)</th>
+                  <th>f(a)</th>
+                  <th>f(T_m)</th>
+                  <th>Error (%)</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-bisec"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ EDO ══ -->
+      <div class="panel" id="panel-edo">
+        <div class="formula-box" style="margin-bottom:16px">
+          <div class="formula-title">Ecuación Diferencial del Balance Térmico</div>
+          <div>m·c · dT/dt = Q_gen(t) − Q_cool(T,t)</div>
+          <div style="margin-top:4px">dT/dt = [ N·P·U(t) − k_AC·(T − T_set) ] / (m·c)</div>
+          <div style="margin-top:8px;color:var(--text3)">RK4: k₁=f(t,T), k₂=f(t+h/2, T+h·k₁/2), k₃=f(t+h/2, T+h·k₂/2),
+            k₄=f(t+h, T+h·k₃)</div>
+          <div style="color:var(--text3)">T(t+h) = T(t) + (h/6)·(k₁ + 2k₂ + 2k₃ + k₄)</div>
+        </div>
+
+        <div class="three-col">
+          <div class="kpi-card">
+            <div class="kpi-label">Temp. Inicial</div>
+            <div class="kpi-value" id="edo-t0" style="color:var(--accent)">--</div>
+            <div class="kpi-unit">°C</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">Temp. Final</div>
+            <div class="kpi-value" id="edo-tf" style="color:var(--green)">--</div>
+            <div class="kpi-unit">°C</div>
+          </div>
+          <div class="kpi-card yellow">
+            <div class="kpi-label">Pasos calculados</div>
+            <div class="kpi-value" id="edo-steps" style="color:var(--yellow)">--</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Solución EDO — Temperatura en el Tiempo</div>
+              <div class="chart-subtitle" id="edo-method-label">Runge-Kutta 4° Orden</div>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--accent)"></div>RK4
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--orange)"></div>Euler
+              </div>
+            </div>
+          </div>
+          <canvas id="chart-edo" height="230"></canvas>
+        </div>
+
+        <div class="two-col">
+          <div class="table-card">
+            <div class="table-header">
+              Solución Numérica (muestra cada 10 pasos)
+              <span class="badge" id="edo-badge">--</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>t (min)</th>
+                    <th>T_RK4 (°C)</th>
+                    <th>T_Euler (°C)</th>
+                    <th>|Diferencia|</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-edo"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Comparación RK4 vs Euler</div>
+            </div>
+            <canvas id="chart-edo-diff" height="210"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ INTEGRACIÓN ══ -->
+      <div class="panel" id="panel-integracion">
+        <div class="formula-box" style="margin-bottom:16px">
+          <div class="formula-title">Integración Numérica — Energía Total Disipada</div>
+          <div>E = ∫₀ᵀ Q_cool(t) dt = ∫₀ᵀ k_AC · (T(t) − T_set) dt</div>
+          <div style="margin-top:4px;color:var(--text3)">Trapecio: (h/2)·[f(x₀) + 2f(x₁) + ... + 2f(xₙ₋₁) + f(xₙ)]</div>
+          <div style="color:var(--text3)">Simpson: (h/3)·[f(x₀) + 4f(x₁) + 2f(x₂) + 4f(x₃) + ... + f(xₙ)]</div>
+        </div>
+
+        <div class="three-col">
+          <div class="kpi-card yellow">
+            <div class="kpi-label">Energía (Simpson)</div>
+            <div class="kpi-value" id="int-simp" style="color:var(--yellow)">--</div>
+            <div class="kpi-unit">kWh</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Energía (Trapecio)</div>
+            <div class="kpi-value" id="int-trap" style="color:var(--accent)">--</div>
+            <div class="kpi-unit">kWh</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">Diferencia</div>
+            <div class="kpi-value" id="int-diff" style="color:var(--green);font-size:20px">--</div>
+            <div class="kpi-unit">%</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Potencia de Enfriamiento Q_cool(t) — Área Integrada</div>
+              <div class="chart-subtitle">El área bajo la curva = energía total disipada</div>
+            </div>
+          </div>
+          <canvas id="chart-integ" height="220"></canvas>
+        </div>
+
+        <div class="two-col">
+          <div class="table-card">
+            <div class="table-header">Comparación de Métodos de Integración</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Método</th>
+                  <th>Energía (J)</th>
+                  <th>Energía (kWh)</th>
+                  <th>Error orden</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-integ"></tbody>
+            </table>
+          </div>
+          <div class="formula-box">
+            <div class="formula-title">Costo Energético Estimado</div>
+            <div id="cost-box" style="font-size:13px;line-height:2">
+              <span style="color:var(--text3)">Ejecuta el cálculo para ver el análisis de costos.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ DIFERENCIACIÓN ══ -->
+      <div class="panel" id="panel-diferenciacion">
+        <div class="formula-box" style="margin-bottom:16px">
+          <div class="formula-title">Diferenciación Numérica — Tasa de Cambio de Temperatura</div>
+          <div>Centrada: dT/dt ≈ [T(t+h) − T(t−h)] / (2h) &nbsp;&nbsp;&nbsp; Error: O(h²)</div>
+          <div>Progresiva: dT/dt ≈ [T(t+h) − T(t)] / h &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Error: O(h)</div>
+          <div>Regresiva: dT/dt ≈ [T(t) − T(t−h)] / h &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Error: O(h)</div>
+        </div>
+
+        <div class="three-col">
+          <div class="kpi-card red">
+            <div class="kpi-label">Máx. dT/dt (riesgo)</div>
+            <div class="kpi-value" id="der-max" style="color:var(--red)">--</div>
+            <div class="kpi-unit">°C/min</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">Mín. dT/dt (enfriando)</div>
+            <div class="kpi-value" id="der-min" style="color:var(--green)">--</div>
+            <div class="kpi-unit">°C/min</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Momento de mayor riesgo</div>
+            <div class="kpi-value" id="der-trisk" style="color:var(--accent);font-size:20px">--</div>
+            <div class="kpi-unit">minutos</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">dT/dt en el Tiempo — Diferenciación Numérica Centrada</div>
+              <div class="chart-subtitle">Tasa de cambio instantánea de temperatura</div>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--red)"></div>Zona de riesgo (>0.5 °C/min)
+              </div>
+            </div>
+          </div>
+          <canvas id="chart-deriv2" height="220"></canvas>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            Análisis de Riesgo Térmico
+            <span class="badge" id="risk-badge">--</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>t (min)</th>
+                  <th>T (°C)</th>
+                  <th>dT/dt (°C/min)</th>
+                  <th>Método</th>
+                  <th>Riesgo</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-deriv"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ COSTOS ══ -->
+      <div class="panel" id="panel-costos">
+        <div class="formula-box" style="margin-bottom:16px">
+          <div class="formula-title">Proyección de Consumo y Costos Operativos (24 Horas)</div>
+          <div>Energía Servidores = N × P_servidor × Carga × 24h</div>
+          <div>Energía Enfriamiento = (Q_cool_promedio / COP) × 24h</div>
+          <div style="margin-top:4px;color:var(--text3)">El COP (Coeficiente de Rendimiento) del AC varía según la T_set. Menor T_set exige más esfuerzo del compresor (menor COP).</div>
+        </div>
+
+        <div class="three-col">
+          <div class="kpi-card">
+            <div class="kpi-label">Servidores (24h)</div>
+            <div class="kpi-value" id="cst-serv" style="color:var(--accent)">--</div>
+            <div class="kpi-unit">kWh</div>
+            <div class="kpi-sub" id="cst-serv-val">$--</div>
+          </div>
+          <div class="kpi-card" id="cst-card-ac">
+            <div class="kpi-label">AC / Enfriamiento (24h)</div>
+            <div class="kpi-value" id="cst-ac" style="color:var(--accent2)">--</div>
+            <div class="kpi-unit">kWh</div>
+            <div class="kpi-sub" id="cst-ac-val">$--</div>
+          </div>
+          <div class="kpi-card yellow">
+            <div class="kpi-label">Costo Total Diario</div>
+            <div class="kpi-value" id="cst-total" style="color:var(--yellow)">--</div>
+            <div class="kpi-unit">COP / día</div>
+            <div class="kpi-sub" id="cst-total-mensual">$-- / mes</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Comparativa de Escenarios de Enfriamiento</div>
+                <div class="chart-subtitle">Costo Total (Servidores + AC) en 24h según el objetivo térmico</div>
+              </div>
+            </div>
+            <canvas id="chart-costos" height="220"></canvas>
+          </div>
+          <div class="table-card">
+            <div class="table-header">Análisis de Eficiencia por Nivel de Enfriamiento</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Escenario</th>
+                  <th>T_set</th>
+                  <th>COP est.</th>
+                  <th>Costo AC (24h)</th>
+                  <th>Costo Total (24h)</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-costos"></tbody>
+            </table>
+            <div style="padding:16px; font-size:11px; color:var(--text2); line-height:1.6; border-top:1px solid var(--border)">
+              <strong>Recomendación:</strong> <span id="cst-recom">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /app -->
+
+  <!-- ── CHART.JS ── -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+
+  <script>
+    // ═══════════════════════════════════════════════════
+    //  STATE & CHARTS
+    // ═══════════════════════════════════════════════════
+    let charts = {};
+    let state = {};
+    let calcWorker = null;
+
+    // Máximo de puntos a dibujar en los gráficos (para mantener la página ágil)
+    globalThis.MAX_PUNTOS_GRAFICO = 600; // valor por defecto más conservador
+    // Máximo de pasos de simulación razonable para navegadores (evita que la página se congele)
+    globalThis.MAX_PASOS_SIMULACION = 10000; // valor por defecto más conservador
+    Chart.defaults.color = '#7ea8c9';
+    Chart.defaults.borderColor = '#1e3048';
+    Chart.defaults.font.family = "'JetBrains Mono', monospace";
+    Chart.defaults.font.size = 10;
+
+    function mkChart(id, cfg) {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      if (charts[id]) charts[id].destroy();
+      // Si hay demasiados puntos, reducir la resolución para mantener la página ágil
+      try {
+        const maxPoints = globalThis.MAX_PUNTOS_GRAFICO || 1000;
+        if (cfg && cfg.data && Array.isArray(cfg.data.labels) && cfg.data.labels.length > maxPoints) {
+          const len = cfg.data.labels.length;
+          const step = Math.ceil(len / maxPoints);
+          const newLabels = [];
+          for (let i = 0; i < len; i += step) newLabels.push(cfg.data.labels[i]);
+          cfg.data.labels = newLabels;
+          if (Array.isArray(cfg.data.datasets)) {
+            cfg.data.datasets.forEach(ds => {
+              if (Array.isArray(ds.data)) {
+                const nd = [];
+                for (let i = 0; i < len; i += step) nd.push(ds.data[i]);
+                ds.data = nd;
+              }
+            });
+          }
+        }
+      } catch (e) {
+        console.warn('Downsample error', e);
+      }
+
+      charts[id] = new Chart(el, cfg);
+      return charts[id];
+    }
+
+    // Mostrar alertas en UI (alert-box y barra del dashboard)
+    function showAlert(level, msg) {
+      const alertBox = document.getElementById('alert-box');
+      const alertDash = document.getElementById('alert-dash');
+      if (!alertBox || !alertDash) return;
+      alertBox.className = 'alert-bar show ' + level;
+      alertDash.className = 'alert-bar show ' + level;
+      document.getElementById('alert-msg').textContent = msg;
+      alertDash.textContent = msg;
+    }
+
+    // Validar parámetros básicos antes de calcular
+    function validateParams(p) {
+      if (!(p && typeof p === 'object')) throw new Error('Parámetros inválidos');
+      if (p.mc <= 0) throw new Error('La capacidad térmica de la sala debe ser mayor que 0');
+      if (p.dt <= 0) throw new Error('El paso de tiempo debe ser mayor que 0 segundos');
+      if (p.dur <= 0) throw new Error('La duración de la simulación debe ser mayor que 0 horas');
+      if (p.N <= 0) throw new Error('Ingrese al menos 1 servidor');
+      if (p.P <= 0) throw new Error('La potencia por servidor debe ser mayor que 0 W');
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  TAB SWITCHING
+    // ═══════════════════════════════════════════════════
+    function switchTab(tab) {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('panel-' + tab).classList.add('active');
+      // Resize charts
+      setTimeout(() => Object.values(charts).forEach(c => c && c.resize()), 50);
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  GET PARAMS
+    // ═══════════════════════════════════════════════════
+    function getParams() {
+      return {
+        N: +document.getElementById('sl-servers').value,
+        cpu: +document.getElementById('sl-cpu').value / 100,
+        P: +document.getElementById('sl-pwr').value,
+        Tamb: +document.getElementById('sl-tamb').value,
+        Tset: +document.getElementById('sl-tset').value,
+        T0: +document.getElementById('sl-t0').value,
+        kAC: +document.getElementById('sl-kac').value,
+        mc: +document.getElementById('sl-mc').value,
+        method: document.getElementById('sel-method').value,
+        integ: document.getElementById('sel-integ').value,
+        dt: +document.getElementById('sl-dt').value,
+        dur: +document.getElementById('sl-dur').value,
+        tol: +document.getElementById('sl-tol').value,
+        tarifa: +document.getElementById('sl-tarifa').value
+      };
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  THERMAL FUNCTION
+    // ═══════════════════════════════════════════════════
+    function Qgen(p) { return p.N * p.P * p.cpu; }
+    function Qcool(T, p) { return p.kAC * (T - p.Tset); }
+    function getCOP(tset, p) {
+      if (!p.copModel) return Math.max(1.5, 3 + (tset - 18) * 0.15);
+      const m = p.copModel;
+      if (m.type === 'simple') return Math.max(1, m.base + (tset - 18) * m.slope);
+      if (m.type === 'table' && Array.isArray(m.table) && m.table.length) {
+        const tbl = m.table.slice().sort((a, b) => a.T - b.T);
+        if (tset <= tbl[0].T) return tbl[0].COP;
+        if (tset >= tbl[tbl.length - 1].T) return tbl[tbl.length - 1].COP;
+        for (let i = 0; i < tbl.length - 1; i++) {
+          const a = tbl[i], b = tbl[i + 1];
+          if (tset >= a.T && tset <= b.T) {
+            const frac = (tset - a.T) / (b.T - a.T);
+            return a.COP + frac * (b.COP - a.COP);
+          }
+        }
+      }
+      return Math.max(1, 3 + (tset - 18) * 0.15);
+    }
+    function fT(T, p) { return Qgen(p) - Qcool(T, p); }
+    function dTdt(T, t, p) { return (Qgen(p) - Qcool(T, p)) / p.mc; }
+
+    // ═══════════════════════════════════════════════════
+    //  1. BISECCIÓN
+    // ═══════════════════════════════════════════════════
+    function calcBiseccion(p) {
+      let a = p.Tset, b = p.Tamb + 30;
+      // Ensure sign change
+      if (fT(a, p) * fT(b, p) > 0) {
+        b = 100;
+        if (fT(a, p) * fT(b, p) > 0) return null;
+      }
+      const rows = [];
+      let Tm_prev = null;
+      let Tm = 0;
+      for (let i = 1; i <= 100; i++) {
+        Tm = (a + b) / 2;
+        const fa = fT(a, p), fTm = fT(Tm, p);
+        const err = Tm_prev === null ? null : Math.abs((Tm - Tm_prev) / Tm) * 100;
+        rows.push({ i, a, b, Tm, fa, fTm, err });
+        if (err !== null && err < p.tol) break;
+        if (fa * fTm < 0) b = Tm; else a = Tm;
+        Tm_prev = Tm;
+      }
+      return { Teq: Tm, rows };
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  2. EDO — RK4 & Euler
+    // ═══════════════════════════════════════════════════
+    function calcEDO(p) {
+      const steps = Math.ceil(p.dur * 3600 / p.dt);
+      const h = p.dt;
+      const rk4 = [p.T0], euler = [p.T0], times = [0];
+
+      let Trk = p.T0, Te = p.T0;
+      for (let i = 0; i < steps; i++) {
+        const t = i * h;
+        // RK4
+        const k1 = dTdt(Trk, t, p);
+        const k2 = dTdt(Trk + h / 2 * k1, t + h / 2, p);
+        const k3 = dTdt(Trk + h / 2 * k2, t + h / 2, p);
+        const k4 = dTdt(Trk + h * k3, t + h, p);
+        Trk = Trk + (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+        // Euler
+        Te = Te + h * dTdt(Te, t, p);
+        rk4.push(Trk); euler.push(Te);
+        times.push((i + 1) * h);
+      }
+      return { rk4, euler, times };
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  3. INTEGRACIÓN
+    // ═══════════════════════════════════════════════════
+    function calcIntegracion(p, edoResult) {
+      const T = edoResult.rk4;
+      const h = p.dt;
+      // Q_cool at each time step
+      const Q = T.map(t => Qcool(t, p));
+
+      // Trapecio
+      let trap = 0;
+      for (let i = 0; i < Q.length - 1; i++)
+        trap += (h / 2) * (Q[i] + Q[i + 1]);
+
+      // Simpson (n must be even)
+      let n = Q.length - 1;
+      if (n % 2 !== 0) n -= 1;
+      let simp = Q[0] + Q[n];
+      for (let i = 1; i < n; i++)
+        simp += (i % 2 === 0 ? 2 : 4) * Q[i];
+      simp *= h / 3;
+
+      return { trap, simp, Q };
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  4. DIFERENCIACIÓN
+    // ═══════════════════════════════════════════════════
+    function calcDiferenciacion(p, edoResult) {
+      const T = edoResult.rk4;
+      const h = p.dt / 60; // convert to minutes
+      const deriv = [];
+      for (let i = 0; i < T.length; i++) {
+        let d, method;
+        if (i === 0) { d = (T[1] - T[0]) / h; method = 'Progresiva'; }
+        else if (i === T.length - 1) { d = (T[i] - T[i - 1]) / h; method = 'Regresiva'; }
+        else { d = (T[i + 1] - T[i - 1]) / (2 * h); method = 'Centrada'; }
+        deriv.push({ t: (edoResult.times[i] / 60).toFixed(1), T: T[i], d, method });
+      }
+      return deriv;
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  5. COSTOS 24H
+    // ═══════════════════════════════════════════════════
+    function calcCostos(p, integResult, edoResult) {
+      // Potencia promedio de enfriamiento (térmica) en la simulación
+      let tTotal = edoResult.times && edoResult.times.length ? edoResult.times[edoResult.times.length - 1] : 0; // segundos
+      if (!tTotal || tTotal <= 0) tTotal = p.dur * 3600; // fallback
+      const P_cool_avg_W = tTotal > 0 ? (integResult.trap / tTotal) : 0; // Watts
+      
+      // COP estimado: depende de Tset. Asumimos COP base de 3 a 18°C y sube 0.15 por cada grado
+      const cop_actual = getCOP(p.Tset, p);
+      const P_ac_elec_W = P_cool_avg_W / cop_actual;
+      
+      const E_ac_24h = (P_ac_elec_W * 24) / 1000; // kWh
+      
+      const P_serv_W = p.N * p.P * p.cpu; // Watts eléctricos
+      const E_serv_24h = (P_serv_W * 24) / 1000; // kWh
+      
+      // Costos
+      const c_ac = E_ac_24h * p.tarifa;
+      const c_serv = E_serv_24h * p.tarifa;
+      const c_total = c_ac + c_serv;
+      
+      const escenarios = [
+        { nombre: 'Excesivo', tset: 18 },
+        { nombre: 'Óptimo', tset: 22 },
+        { nombre: 'Mínimo', tset: 27 }
+      ].map(esc => {
+        const cop = getCOP(esc.tset, p);
+        const e_ac = E_serv_24h / cop; 
+        const cost_ac = e_ac * p.tarifa;
+        return {
+          ...esc,
+          cop: cop,
+          e_ac: e_ac,
+          cost_ac: cost_ac,
+          cost_total: cost_ac + c_serv
+        };
+      });
+      
+      return { E_ac_24h, E_serv_24h, c_ac, c_serv, c_total, cop_actual, escenarios };
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  RENDER — BISECCIÓN
+    // ═══════════════════════════════════════════════════
+    function renderBiseccion(p, res) {
+      document.getElementById('bs-teq').textContent = res.Teq.toFixed(4);
+      document.getElementById('bs-iters').textContent = res.rows.length;
+      const lastErr = res.rows[res.rows.length - 1].err;
+      document.getElementById('bs-err').textContent = lastErr ? lastErr.toFixed(6) : '0.000000';
+      document.getElementById('bs-badge').textContent = res.rows.length + ' iteraciones';
+      document.getElementById('bs-conv-badge').textContent = 'Convergido en ' + res.rows.length + ' iteraciones';
+
+      // KPIs
+      document.getElementById('kv-teq').textContent = res.Teq.toFixed(2);
+      document.getElementById('ks-teq').textContent = res.rows.length + ' iter. | err < ' + p.tol + '%';
+
+      // Table
+      const tbody = document.getElementById('tbl-bisec');
+      tbody.innerHTML = res.rows.map(r => `
+    <tr>
+      <td class="val-accent">${r.i}</td>
+      <td>${r.a.toFixed(4)}</td>
+      <td>${r.b.toFixed(4)}</td>
+      <td class="val-accent">${r.Tm.toFixed(6)}</td>
+      <td style="color:${r.fa > 0 ? 'var(--green)' : 'var(--red)'}">${r.fa.toFixed(2)}</td>
+      <td style="color:${Math.abs(r.fTm) < 1 ? 'var(--green)' : 'var(--yellow)'}">${r.fTm.toFixed(4)}</td>
+      <td class="${(() => { if(r.err===null) return 'val-accent'; return r.err < 1 ? 'val-green' : 'val-yellow'; })()}">${r.err === null ? '—' : r.err.toFixed(6) + '%'}</td>
+      <td>${r.err !== null && r.err < p.tol ? '<span class="badge green">✓ OK</span>' : '<span class="badge">Iterando</span>'}</td>
+    </tr>`).join('');
+
+      // f(T) chart
+      const Tvals = [], fvals = [];
+      for (let T = p.Tset; T <= p.Tamb + 30; T += 0.5) {
+        Tvals.push(T.toFixed(1)); fvals.push(fT(T, p));
+      }
+      mkChart('chart-bisec-fn', {
+        type: 'line',
+        data: {
+          labels: Tvals,
+          datasets: [
+            { label: 'f(T)', data: fvals, borderColor: '#00d4ff', borderWidth: 2, pointRadius: 0, fill: false, tension: 0.3 },
+            { label: 'f(T)=0', data: Tvals.map(() => 0), borderColor: 'rgba(255,71,87,0.5)', borderWidth: 1, borderDash: [5, 5], pointRadius: 0 },
+            { label: 'T_eq', data: Tvals.map(t => +t === Math.round(res.Teq * 2) / 2 ? 0 : null), borderColor: '#00ff9d', pointRadius: 6, pointBackgroundColor: '#00ff9d', showLine: false }
+          ]
+        },
+        options: chartOpts('Temperatura (°C)', 'f(T) [W]')
+      });
+
+      // Convergence chart
+      const errData = res.rows.filter(r => r.err !== null).map(r => ({ x: r.i, y: r.err }));
+      mkChart('chart-bisec-conv', {
+        type: 'line',
+        data: {
+          datasets: [
+            { label: 'Error (%)', data: errData, borderColor: '#ffd700', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#ffd700', fill: false },
+            { label: 'Tolerancia', data: errData.map(d => ({ x: d.x, y: p.tol })), borderColor: 'rgba(255,71,87,0.5)', borderDash: [4, 4], pointRadius: 0, fill: false }
+          ]
+        },
+        options: {
+          ...chartOpts('Iteración', 'Error (%)'),
+          scales: {
+            ...chartOpts().scales,
+            y: { ...chartOpts().scales?.y, type: 'logarithmic', title: { display: true, text: 'Error (%) — escala log' } }
+          }
+        }
+      });
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  RENDER — EDO
+    // ═══════════════════════════════════════════════════
+    function renderEDO(p, edo) {
+      const tMin = edo.times.map(t => (t / 60).toFixed(1));
+      const lastRK = edo.rk4[edo.rk4.length - 1];
+
+      document.getElementById('edo-t0').textContent = p.T0.toFixed(2);
+      document.getElementById('edo-tf').textContent = lastRK.toFixed(2);
+      document.getElementById('edo-steps').textContent = edo.times.length;
+      document.getElementById('edo-badge').textContent = edo.times.length + ' puntos';
+      document.getElementById('edo-method-label').textContent =
+        p.method === 'rk4' ? 'Runge-Kutta 4° Orden — Error O(Δt⁴)' : 'Euler — Error O(Δt)';
+
+      mkChart('chart-edo', {
+        type: 'line',
+        data: {
+          labels: tMin,
+          datasets: [
+            { label: 'RK4', data: edo.rk4, borderColor: '#00d4ff', borderWidth: 2, pointRadius: 0, fill: false, tension: 0.2 },
+            { label: 'Euler', data: edo.euler, borderColor: '#ff8c42', borderWidth: 1.5, pointRadius: 0, fill: false, borderDash: [4, 3], tension: 0.2 },
+            { label: 'T_crit (27°C)', data: tMin.map(() => 27), borderColor: 'rgba(255,71,87,0.6)', borderWidth: 1, borderDash: [6, 4], pointRadius: 0 },
+            { label: 'T_set', data: tMin.map(() => p.Tset), borderColor: 'rgba(0,255,157,0.4)', borderWidth: 1, borderDash: [6, 4], pointRadius: 0 }
+          ]
+        },
+        options: chartOpts('Tiempo (min)', 'Temperatura (°C)')
+      });
+
+      // Diff chart
+      const diffData = edo.rk4.map((v, i) => Math.abs(v - edo.euler[i]));
+      mkChart('chart-edo-diff', {
+        type: 'line',
+        data: {
+          labels: tMin,
+          datasets: [{ label: '|RK4 - Euler|', data: diffData, borderColor: '#ff8c42', borderWidth: 2, fill: true, backgroundColor: 'rgba(255,140,66,0.08)', pointRadius: 0, tension: 0.3 }]
+        },
+        options: chartOpts('Tiempo (min)', 'Diferencia (°C)')
+      });
+
+      // Table (sample)
+      const skip = Math.max(1, Math.floor(edo.times.length / 20));
+      const rows = edo.times.filter((_, i) => i % skip === 0).map((t, idx) => {
+        const i = idx * skip;
+        const rk = edo.rk4[i], eu = edo.euler[i];
+        return `<tr>
+      <td>${(t / 60).toFixed(1)}</td>
+      <td class="val-accent">${rk.toFixed(4)}</td>
+      <td style="color:var(--orange)">${eu.toFixed(4)}</td>
+      <td class="${Math.abs(rk - eu) < 0.01 ? 'val-green' : 'val-yellow'}">${Math.abs(rk - eu).toFixed(6)}</td>
+    </tr>`;
+      });
+      document.getElementById('tbl-edo').innerHTML = rows.join('');
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  RENDER — INTEGRACIÓN
+    // ═══════════════════════════════════════════════════
+    function renderIntegracion(p, integResult, edo) {
+      const tMin = edo.times.map(t => (t / 60).toFixed(1));
+      const trapKWh = integResult.trap / 3600000;
+      const simpKWh = integResult.simp / 3600000;
+      const diffPct = Math.abs((simpKWh - trapKWh) / simpKWh * 100);
+
+      document.getElementById('int-simp').textContent = simpKWh.toFixed(3);
+      document.getElementById('int-trap').textContent = trapKWh.toFixed(3);
+      document.getElementById('int-diff').textContent = diffPct.toFixed(4);
+      document.getElementById('kv-energy').textContent = simpKWh.toFixed(2);
+      document.getElementById('ks-energy').textContent = document.getElementById('sel-integ').value;
+
+      document.getElementById('cost-box').innerHTML = `
+    <div style="color:var(--text2)">Energía disipada: <span style="color:var(--yellow)">${simpKWh.toFixed(3)} kWh</span></div>
+    <div style="color:var(--text2)">Equivale a: <span style="color:var(--accent)">${(simpKWh * 1000).toFixed(0)} Wh</span></div>
+    <div style="color:var(--text2)">Duración simulada: <span style="color:var(--green)">${p.dur} horas</span></div>
+    <div style="color:var(--text2)">Pot. promedio AC: <span style="color:var(--orange)">${(integResult.trap / edo.times[edo.times.length - 1] / 1000).toFixed(2)} kW</span></div>
+    <div style="margin-top:8px;font-size:10px;color:var(--text3)">Simpson vs Trapecio: ${diffPct.toFixed(6)}% diferencia</div>
+  `;
+
+      document.getElementById('tbl-integ').innerHTML = `
+    <tr><td>Trapecio</td><td class="val-accent">${integResult.trap.toFixed(2)}</td><td class="val-accent">${trapKWh.toFixed(4)}</td><td>O(h²)</td></tr>
+    <tr><td>Simpson 1/3</td><td class="val-yellow">${integResult.simp.toFixed(2)}</td><td class="val-yellow">${simpKWh.toFixed(4)}</td><td>O(h⁴)</td></tr>
+    <tr><td>Diferencia</td><td colspan="2" class="val-green">${Math.abs(integResult.trap - integResult.simp).toFixed(2)} J &nbsp; (${diffPct.toFixed(6)}%)</td><td>—</td></tr>
+  `;
+
+      // Chart with fill
+      mkChart('chart-integ', {
+        type: 'line',
+        data: {
+          labels: tMin,
+          datasets: [
+            {
+              label: 'Q_cool(t) [W]', data: integResult.Q, borderColor: '#ffd700',
+              borderWidth: 2, pointRadius: 0, fill: true,
+              backgroundColor: 'rgba(255,215,0,0.08)', tension: 0.3
+            }
+          ]
+        },
+        options: chartOpts('Tiempo (min)', 'Q_cool [W]')
+      });
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  RENDER — DIFERENCIACIÓN
+    // ═══════════════════════════════════════════════════
+    function renderDiferenciacion(p, derivs) {
+      const maxD = Math.max(...derivs.map(d => d.d));
+      const minD = Math.min(...derivs.map(d => d.d));
+      const maxIdx = derivs.findIndex(d => d.d === maxD);
+
+      document.getElementById('der-max').textContent = maxD.toFixed(4);
+      document.getElementById('der-min').textContent = minD.toFixed(4);
+      document.getElementById('der-trisk').textContent = derivs[maxIdx].t;
+      document.getElementById('kv-drate').textContent = Math.abs(maxD).toFixed(2);
+
+      const riskCount = derivs.filter(d => d.d > 0.5).length;
+      document.getElementById('risk-badge').textContent = riskCount + ' puntos en riesgo';
+      document.getElementById('risk-badge').className = 'badge ' + (riskCount > 0 ? 'red' : 'green');
+
+      const tMin = derivs.map(d => d.t);
+      const dData = derivs.map(d => d.d);
+
+      mkChart('chart-deriv2', {
+        type: 'line',
+        data: {
+          labels: tMin,
+          datasets: [
+            { label: 'dT/dt (°C/min)', data: dData, borderColor: '#00d4ff', borderWidth: 2, pointRadius: 0, fill: false, tension: 0.3 },
+            { label: 'Umbral riesgo (0.5)', data: tMin.map(() => 0.5), borderColor: 'rgba(255,71,87,0.7)', borderWidth: 1, borderDash: [5, 4], pointRadius: 0 },
+            { label: 'dT/dt = 0', data: tMin.map(() => 0), borderColor: 'rgba(0,255,157,0.4)', borderWidth: 1, borderDash: [3, 3], pointRadius: 0 }
+          ]
+        },
+        options: chartOpts('Tiempo (min)', 'dT/dt (°C/min)')
+      });
+
+      // Menor muestra para la tabla
+      const skip = Math.max(1, Math.floor(derivs.length / 25));
+      const rows = derivs.filter((_, i) => i % skip === 0).map(d => {
+        let riskBadge;
+        if (d.d > 0.5) riskBadge = '<span class="badge red">⚠ ALTO</span>';
+        else if (d.d > 0.2) riskBadge = '<span class="badge yellow">MODERADO</span>';
+        else riskBadge = '<span class="badge green">✓ NORMAL</span>';
+        
+        let valClass;
+        if (d.d > 0.5) valClass = 'val-red';
+        else if (d.d > 0.2) valClass = 'val-yellow';
+        else valClass = 'val-green';
+        
+        return `<tr>
+      <td>${d.t}</td>
+      <td class="val-accent">${d.T.toFixed(3)}</td>
+      <td class="${valClass}">${d.d.toFixed(5)}</td>
+      <td style="color:var(--text3)">${d.method}</td>
+      <td>${riskBadge}</td>
+    </tr>`;
+      });
+      document.getElementById('tbl-deriv').innerHTML = rows.join('');
+
+      // Also render also chart-deriv (dashboard)
+      mkChart('chart-deriv', {
+        type: 'line',
+        data: {
+          labels: tMin,
+          datasets: [
+            { label: 'dT/dt', data: dData, borderColor: '#ff8c42', borderWidth: 1.5, pointRadius: 0, fill: false, tension: 0.3 },
+            { label: 'Umbral', data: tMin.map(() => 0.5), borderColor: 'rgba(255,71,87,0.5)', borderWidth: 1, borderDash: [4, 3], pointRadius: 0 }
+          ]
+        },
+        options: chartOpts('Tiempo (min)', 'dT/dt (°C/min)')
+      });
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  RENDER — COSTOS
+    // ═══════════════════════════════════════════════════
+    function renderCostos(p, costRes) {
+      const formatMon = (val) => '$' + Math.round(val).toLocaleString('es-CO');
+      
+      document.getElementById('cst-serv').textContent = costRes.E_serv_24h.toFixed(1);
+      document.getElementById('cst-serv-val').textContent = formatMon(costRes.c_serv);
+      
+      document.getElementById('cst-ac').textContent = costRes.E_ac_24h.toFixed(1);
+      document.getElementById('cst-ac-val').textContent = formatMon(costRes.c_ac) + ' (COP: ' + costRes.cop_actual.toFixed(2) + ')';
+      
+      document.getElementById('cst-total').textContent = formatMon(costRes.c_total);
+      document.getElementById('cst-total-mensual').textContent = formatMon(costRes.c_total * 30) + ' / mes';
+
+      const tbody = document.getElementById('tbl-costos');
+      tbody.innerHTML = costRes.escenarios.map(esc => {
+        let isCurrent = Math.abs(esc.tset - p.Tset) < 1;
+        let bg = isCurrent ? 'background:rgba(0,212,255,0.05)' : '';
+        return `<tr style="${bg}">
+          <td style="font-weight:bold">${esc.nombre} ${isCurrent ? ' <span style="color:var(--accent)">(Actual)</span>' : ''}</td>
+          <td>${esc.tset}°C</td>
+          <td>${esc.cop.toFixed(2)}</td>
+          <td style="color:var(--orange)">${formatMon(esc.cost_ac)}</td>
+          <td class="val-yellow">${formatMon(esc.cost_total)}</td>
+        </tr>`;
+      }).join('');
+
+      let ahorro = costRes.escenarios[0].cost_total - costRes.escenarios[1].cost_total;
+      document.getElementById('cst-recom').innerHTML = `Pasar de un enfriamiento excesivo (18°C) a uno óptimo (22°C) representa un ahorro de <span style="color:var(--green)">${formatMon(ahorro)} diarios</span> (${formatMon(ahorro*30)} mensuales), manteniendo los servidores en un rango térmico seguro.`;
+
+      mkChart('chart-costos', {
+        type: 'bar',
+        data: {
+          labels: costRes.escenarios.map(e => e.nombre + ' (' + e.tset + '°C)'),
+          datasets: [
+            { label: 'Costo AC', data: costRes.escenarios.map(e => e.cost_ac), backgroundColor: '#0099cc' },
+            { label: 'Costo Servidores', data: costRes.escenarios.map(e => costRes.c_serv), backgroundColor: '#1e3048' }
+          ]
+        },
+        options: {
+          ...chartOpts('Nivel de Enfriamiento', 'Costo Operativo 24h (COP)'),
+          scales: {
+            x: { stacked: true },
+            y: { stacked: true }
+          }
+        }
+      });
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  DASHBOARD MAIN CHART
+    // ═══════════════════════════════════════════════════
+    function renderDashboard(p, bisec, edo, integResult) {
+      const tMin = edo.times.map(t => (t / 60).toFixed(1));
+      const Teq = bisec ? bisec.Teq : null;
+
+      mkChart('chart-main', {
+        type: 'line',
+        data: {
+          labels: tMin,
+          datasets: [
+            { label: 'Temperatura sala', data: edo.rk4, borderColor: '#00d4ff', borderWidth: 2.5, pointRadius: 0, fill: true, backgroundColor: 'rgba(0,212,255,0.04)', tension: 0.3 },
+            { label: 'Límite crítico 27°C', data: tMin.map(() => 27), borderColor: 'rgba(255,71,87,0.7)', borderWidth: 1.5, borderDash: [6, 4], pointRadius: 0 },
+            { label: 'T. Equilibrio', data: Teq ? tMin.map(() => Teq) : [], borderColor: 'rgba(0,255,157,0.6)', borderWidth: 1.5, borderDash: [4, 3], pointRadius: 0 },
+            { label: 'T. Objetivo AC', data: tMin.map(() => p.Tset), borderColor: 'rgba(255,215,0,0.4)', borderWidth: 1, borderDash: [3, 3], pointRadius: 0 }
+          ]
+        },
+        options: chartOpts('Tiempo (min)', 'Temperatura (°C)')
+      });
+
+      // Balance chart
+      const Qg = Qgen(p);
+      const Qcvals = edo.rk4.map(T => Qcool(T, p));
+      mkChart('chart-balance', {
+        type: 'line',
+        data: {
+          labels: tMin,
+          datasets: [
+            { label: 'Q_gen [W]', data: tMin.map(() => Qg), borderColor: '#ff4757', borderWidth: 2, pointRadius: 0, borderDash: [5, 3] },
+            { label: 'Q_cool [W]', data: Qcvals, borderColor: '#00ff9d', borderWidth: 2, pointRadius: 0, tension: 0.3 }
+          ]
+        },
+        options: chartOpts('Tiempo (min)', 'Potencia [W]')
+      });
+
+      // Alert
+      const Tmax = Math.max(...edo.rk4);
+      const alertDash = document.getElementById('alert-dash');
+      const alertBox = document.getElementById('alert-box');
+
+      let cls, msg;
+      if (Tmax > 35) { cls = 'danger'; msg = `⚠ PELIGRO: Temperatura máxima ${Tmax.toFixed(1)}°C supera 35°C — riesgo crítico para el hardware`; }
+      else if (Tmax > 27) { cls = 'warning'; msg = `⚡ ADVERTENCIA: Temperatura máxima ${Tmax.toFixed(1)}°C supera los 27°C recomendados por ASHRAE`; }
+      else { cls = 'safe'; msg = `✓ SISTEMA ESTABLE: Temperatura máxima ${Tmax.toFixed(1)}°C dentro del rango óptimo ASHRAE (18–27°C)`; }
+
+      [alertDash, alertBox].forEach(el => {
+        el.className = 'alert-bar show ' + cls;
+      });
+      document.getElementById('alert-msg').textContent = msg;
+      alertDash.textContent = msg;
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  CHART OPTIONS HELPER
+    // ═══════════════════════════════════════════════════
+    function chartOpts(xLabel, yLabel) {
+      return {
+        responsive: true,
+        maintainAspectRatio: true,
+        animation: { duration: 500 },
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { labels: { usePointStyle: true, pointStyle: 'circle', padding: 16, font: { size: 10 } } },
+          tooltip: {
+            backgroundColor: '#0d1520',
+            borderColor: '#1e3048',
+            borderWidth: 1,
+            titleFont: { family: "'JetBrains Mono'" },
+            bodyFont: { family: "'JetBrains Mono'", size: 10 }
+          }
+        },
+        scales: {
+          x: {
+            title: { display: !!xLabel, text: xLabel, color: '#4a6d8c', font: { size: 10 } },
+            grid: { color: 'rgba(30,48,72,0.5)' },
+            ticks: { maxTicksLimit: 10 }
+          },
+          y: {
+            title: { display: !!yLabel, text: yLabel, color: '#4a6d8c', font: { size: 10 } },
+            grid: { color: 'rgba(30,48,72,0.5)' }
+          }
+        }
+      };
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  RUN ALL
+    // ═══════════════════════════════════════════════════
+    function runAll() {
+      document.getElementById('loader').classList.add('show');
+      setTimeout(() => {
+        try {
+          const p = getParams();
+          try { validateParams(p); } catch (err) { showAlert('danger', err.message); document.getElementById('loader').classList.remove('show'); return; }
+
+          // Limitar pasos máximos para evitar bloqueo del navegador
+          const requestedSteps = Math.ceil(p.dur * 3600 / p.dt);
+          let pUsed = { ...p };
+          if (requestedSteps > globalThis.MAX_PASOS_SIMULACION) {
+            const effDt = (p.dur * 3600) / globalThis.MAX_PASOS_SIMULACION;
+            pUsed.dt = effDt;
+            showAlert('warning', `La simulación era muy detallada y podría congelar la página. La reduje a ${globalThis.MAX_PASOS_SIMULACION} pasos; nuevo paso de tiempo: ${effDt.toFixed(2)} s.`);
+          } else {
+            showAlert('safe', 'Calculando resultados...');
+          }
+
+          // Attach imported series and COP model to pUsed
+          try {
+            const user = localStorage.getItem('U_series');
+            pUsed.U_series = user ? JSON.parse(user) : null;
+          } catch (e) {
+            console.warn('Warn: Could not parse U_series from storage', e);
+            pUsed.U_series = null;
+          }
+          // COP model
+          const selCop = document.getElementById('sel-cop-model');
+          if (selCop && selCop.value === 'table') {
+            try {
+              pUsed.copModel = { type: 'table', table: JSON.parse(localStorage.getItem('COP_table') || 'null') || [] };
+            } catch(e) {
+              console.warn('Warn: Could not parse COP_table', e);
+              pUsed.copModel = null;
+            }
+          } else {
+            const base = Number.parseFloat(document.getElementById('sl-copbase').value || '3');
+            const slope = Number.parseFloat(document.getElementById('sl-copslope').value || '0.15');
+            pUsed.copModel = { type: 'simple', base: base, slope: slope };
+          }
+
+          // Use Web Worker if available
+          if (calcWorker) {
+            calcWorker.postMessage({ cmd: 'run', p: pUsed });
+            // results will be handled in worker.onmessage
+            return;
+          }
+
+          // Fallback synchronous execution
+          const bisec = calcBiseccion(pUsed);
+          if (!bisec) showAlert('warning', 'No se pudo hallar la temperatura de equilibrio con los intervalos probados.');
+          const edo = calcEDO(pUsed);
+          const integ = calcIntegracion(pUsed, edo);
+          const deriv = calcDiferenciacion(pUsed, edo);
+          const costRes = calcCostos(pUsed, integ, edo);
+
+          state = { p: pUsed, bisec, edo, integ, deriv, costRes };
+          renderAllFromState();
+          showAlert('safe', 'Cálculo completado');
+        } catch (e) {
+          console.error(e);
+          showAlert('danger', 'Error en el cálculo: ' + (e && e.message ? e.message : e));
+          document.getElementById('loader').classList.remove('show');
+        }
+      }, 80);
+    }
+
+    function renderAllFromState() {
+      if (!state || !state.p) return;
+      const p = state.p;
+      const bisec = state.bisec;
+      const edo = state.edo;
+      const integ = state.integ;
+      const deriv = state.deriv;
+      const costRes = state.costRes;
+
+      const Tmax = edo.rk4 && edo.rk4.length ? Math.max(...edo.rk4) : Number.NaN;
+      document.getElementById('kv-tmax').textContent = Number.isFinite(Tmax) ? Tmax.toFixed(2) : '--';
+      document.getElementById('ks-tmax').textContent = p.method.toUpperCase();
+      const maxD = deriv && deriv.length ? Math.max(...deriv.map(d => Math.abs(d.d))) : 0;
+      document.getElementById('kv-drate').textContent = maxD.toFixed(2);
+
+      renderDashboard(p, bisec, edo, integ);
+      if (bisec) renderBiseccion(p, bisec);
+      renderEDO(p, edo);
+      renderIntegracion(p, integ, edo);
+      renderDiferenciacion(p, deriv);
+      renderCostos(p, costRes);
+      document.getElementById('loader').classList.remove('show');
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  CLOCK
+    // ═══════════════════════════════════════════════════
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('hdr-time').textContent =
+        now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // ── AUTO RUN ON LOAD ──
+    function initAdvancedControls() {
+      const slP = document.getElementById('sl-maxpuntos');
+      const lblP = document.getElementById('lbl-maxpuntos');
+      const slS = document.getElementById('sl-maxpasos');
+      const lblS = document.getElementById('lbl-maxpasos');
+      if (!slP || !slS) return;
+      // Load persisted settings if exist
+      const storedP = localStorage.getItem('maxPuntosGrafico');
+      const storedS = localStorage.getItem('maxPasosSimulacion');
+      slP.value = storedP ? storedP : (globalThis.MAX_PUNTOS_GRAFICO || lblP.textContent || 600);
+      lblP.textContent = slP.value;
+      slS.value = storedS ? storedS : (globalThis.MAX_PASOS_SIMULACION || lblS.textContent || 10000);
+      lblS.textContent = slS.value;
+      globalThis.MAX_PUNTOS_GRAFICO = +slP.value;
+      globalThis.MAX_PASOS_SIMULACION = +slS.value;
+      slP.oninput = () => { globalThis.MAX_PUNTOS_GRAFICO = +slP.value; lblP.textContent = slP.value; localStorage.setItem('maxPuntosGrafico', slP.value); };
+      slS.oninput = () => { globalThis.MAX_PASOS_SIMULACION = +slS.value; lblS.textContent = slS.value; localStorage.setItem('maxPasosSimulacion', slS.value); };
+    }
+
+    window.addEventListener('load', () => { initAdvancedControls(); setTimeout(runAll, 300); });
+
+    // Inicializar Web Worker si está disponible
+    if (window.Worker) {
+      try {
+        calcWorker = new Worker('worker.js');
+        calcWorker.onmessage = (ev) => {
+          const data = ev.data;
+          if (!data) return;
+          if (data.type === 'result') {
+            state = state || {};
+            state.bisec = data.bisec;
+            state.edo = data.edo;
+            state.integ = data.integ;
+            state.deriv = data.deriv;
+            state.costRes = data.costRes;
+            // ensure p preserved
+            if (!state.p) state.p = getParams();
+            renderAllFromState();
+            showAlert('safe', 'Cálculo completado (Web Worker)');
+          } else if (data.type === 'error') {
+            showAlert('danger', 'Error en cálculo: ' + data.message);
+            document.getElementById('loader').classList.remove('show');
+          }
+        };
+      } catch (e) {
+        console.warn('No se pudo iniciar Web Worker', e);
+      }
+    }
+
+    // U(t) CSV parsing and COP table parsing
+    function parseCSV(text) {
+      const lines = text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l);
+      const rows = lines.map(l => l.split(/,|;|\t/).map(s => s.trim()));
+      return rows;
+    }
+
+    function setupSeriesControls() {
+      const fileUt = document.getElementById('file-ut');
+      const preview = document.getElementById('ut-preview');
+      if (fileUt) fileUt.addEventListener('change', async (ev) => {
+        const f = ev.target.files[0];
+        if (!f) { preview.textContent = 'No se seleccionó archivo.'; return; }
+        try {
+          const text = await f.text();
+          const rows = parseCSV(text);
+          const data = rows.map(r => ({ tmin: Number.parseFloat(r[0]), util: Number.parseFloat(r[1]) }));
+          // store in localStorage
+          localStorage.setItem('U_series', JSON.stringify(data));
+          preview.textContent = `Carga importada: ${data.length} puntos (tiempo en min)`;
+        } catch (e) {
+          console.error('Error reading CSV:', e);
+          preview.textContent = 'Error leyendo CSV.';
+        }
+      });
+
+      const selCop = document.getElementById('sel-cop-model');
+      const copSimple = document.getElementById('cop-simple');
+      const copTable = document.getElementById('cop-table');
+      const fileCop = document.getElementById('file-coptable');
+      const copPreview = document.getElementById('cop-preview');
+      if (selCop) selCop.onchange = () => {
+        if (selCop.value === 'table') { copSimple.style.display='none'; copTable.style.display='block'; }
+        else { copSimple.style.display='block'; copTable.style.display='none'; }
+      };
+      if (fileCop) fileCop.addEventListener('change', async (ev) => {
+        const f = ev.target.files[0];
+        if (!f) { copPreview.textContent = 'No se seleccionó archivo.'; return; }
+        try {
+          const text = await f.text();
+          const rows = parseCSV(text);
+          const data = rows.map(r => ({ T: Number.parseFloat(r[0]), COP: Number.parseFloat(r[1]) })).filter(x=>!Number.isNaN(x.T)&&!Number.isNaN(x.COP));
+          localStorage.setItem('COP_table', JSON.stringify(data));
+          copPreview.textContent = `Tabla COP importada: ${data.length} puntos`;
+        } catch (e) {
+          console.error('Error reading COP CSV:', e);
+          copPreview.textContent = 'Error leyendo CSV.';
+        }
+      });
+    }
+
+    setupSeriesControls();
+
+    function resetDefaults() {
+      globalThis.MAX_PUNTOS_GRAFICO = 600;
+      globalThis.MAX_PASOS_SIMULACION = 10000;
+      localStorage.removeItem('maxPuntosGrafico');
+      localStorage.removeItem('maxPasosSimulacion');
+      const slP = document.getElementById('sl-maxpuntos');
+      const slS = document.getElementById('sl-maxpasos');
+      const lblP = document.getElementById('lbl-maxpuntos');
+      const lblS = document.getElementById('lbl-maxpasos');
+      if (slP) { slP.value = globalThis.MAX_PUNTOS_GRAFICO; lblP.textContent = slP.value; }
+      if (slS) { slS.value = globalThis.MAX_PASOS_SIMULACION; lblS.textContent = slS.value; }
+      showAlert('safe', 'Valores restablecidos a los predeterminados');
+    }
+
+    function exportResults() {
+      if (!state || !state.p) { showAlert('warning', 'No hay resultados para exportar. Ejecuta el cálculo primero.'); return; }
+      const data = { meta: { generated: new Date().toISOString() }, state };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'thermoresultados.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showAlert('safe', 'Resultados exportados (JSON)');
+    }
+  </script>
+</body>
+
+</html>
