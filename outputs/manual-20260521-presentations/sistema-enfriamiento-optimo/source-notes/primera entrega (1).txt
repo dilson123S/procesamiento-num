@@ -1,0 +1,45 @@
+--- PAGE 1 ---
+integrante
+Dilson rivera Gutiérrez
+Nilson rivera gutierrez
+--- PAGE 2 ---
+Sistema de Enfriamiento Óptimo para Salas de 
+Servidores
+El problema
+Mantener una refrigeración excesiva incrementa el consumo 
+consumo de energía eléctrica y los costos operativos. Muchas 
+Muchas organizaciones no cuentan con herramientas que 
+que permitan determinar la temperatura ideal según la carga 
+la carga de trabajo de los servidores.
+--- PAGE 3 ---
+Objetivos Generales
+Diseño del sistema de temperatura óptima
+Diseñar un sistema que determine la temperatura óptima de 
+de enfriamiento en una sala de servidores según la carga de trabajo 
+trabajo de los equipos, garantizando el correcto 
+funcionamiento 
+funcionamiento 
+del hardware en todo momento.
+del 
+--- PAGE 4 ---
+Objetivos Específicos
+Modelado Bisección Evaluación
+Modelado matemático
+Modelar matemáticamente la relación entre 
+temperatura, carga de servidores y consumo
+energético dentro de la sala para obtener una 
+representación precisa del sistema.
+Método de bisección
+Implementar el método de bisección para 
+para calcular la temperatura ideal de 
+operación, aprovechando su robustez y 
+convergencia garantizada en la búsqueda de 
+búsqueda de raíces.
+Evaluación del error
+Evaluar el margen de error de los 
+resultados obtenidos para garantizar 
+precisión en la estimación y validar la 
+fiabilidad del sistema desarrollado.
+--- PAGE 5 ---
+Gracias
+Copyright © 2023. Todos los derechos reservados Universidad Tecnológica de Bolívar.

@@ -439,6 +439,41 @@
       margin-top: 2px;
     }
 
+    .chart-insight {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text2);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .chart-insight strong {
+      color: var(--text);
+    }
+
+    .chart-insight.safe {
+      border-color: rgba(0, 255, 157, 0.28);
+      background: rgba(0, 255, 157, 0.05);
+    }
+
+    .chart-insight.warning {
+      border-color: rgba(255, 215, 0, 0.3);
+      background: rgba(255, 215, 0, 0.05);
+    }
+
+    .chart-insight.danger {
+      border-color: rgba(255, 71, 87, 0.3);
+      background: rgba(255, 71, 87, 0.05);
+    }
+
+    .chart-insight.neutral {
+      border-color: var(--border);
+      background: rgba(0, 212, 255, 0.03);
+    }
+
     .chart-legend {
       display: flex;
       gap: 16px;
@@ -974,7 +1009,7 @@
             <input type="range" id="sl-maxpasos" min="1000" max="50000" step="500" value="10000">
           </div>
             <div style="display:flex;gap:8px;margin-top:8px">
-              <button class="run-btn" style="padding:8px;font-size:12px" onclick="exportResults()">📤 Exportar resultados</button>
+              <button class="run-btn" style="padding:8px;font-size:12px" onclick="exportResults()">📄 Exportar PDF</button>
               <button class="run-btn" style="padding:8px;font-size:12px;background:#333;color:var(--text)" onclick="resetDefaults()">♻️ Restablecer valores</button>
             </div>
         </div>
@@ -1040,6 +1075,7 @@
             </div>
           </div>
           <canvas id="chart-main" height="200"></canvas>
+          <div class="chart-insight neutral" id="insight-main">Ejecuta el cálculo para ver la interpretación de esta gráfica.</div>
         </div>
 
         <div class="two-col">
@@ -1051,6 +1087,7 @@
               </div>
             </div>
             <canvas id="chart-balance" height="180"></canvas>
+            <div class="chart-insight neutral" id="insight-balance">Ejecuta el cálculo para ver la interpretación de esta gráfica.</div>
           </div>
           <div class="chart-card">
             <div class="chart-header">
@@ -1060,6 +1097,7 @@
               </div>
             </div>
             <canvas id="chart-deriv" height="180"></canvas>
+            <div class="chart-insight neutral" id="insight-deriv">Ejecuta el cálculo para ver la interpretación de esta gráfica.</div>
           </div>
         </div>
 
@@ -1076,6 +1114,7 @@
               </div>
             </div>
             <canvas id="chart-bisec-fn" height="220"></canvas>
+            <div class="chart-insight neutral" id="insight-bisec-fn">Ejecuta el cálculo para ver la interpretación de esta gráfica.</div>
           </div>
           <div>
             <div class="formula-box" style="margin-bottom:12px">
@@ -1112,6 +1151,7 @@
             <span class="badge" id="bs-conv-badge">--</span>
           </div>
           <canvas id="chart-bisec-conv" height="160"></canvas>
+          <div class="chart-insight neutral" id="insight-bisec-conv">Ejecuta el cálculo para ver la interpretación de esta gráfica.</div>
         </div>
 
         <div class="table-card">
@@ -1183,6 +1223,7 @@
             </div>
           </div>
           <canvas id="chart-edo" height="230"></canvas>
+          <div class="chart-insight neutral" id="insight-edo">Ejecuta el cálculo para ver la interpretación de esta gráfica.</div>
         </div>
 
         <div class="two-col">
@@ -1210,6 +1251,7 @@
               <div class="chart-title">Comparación RK4 vs Euler</div>
             </div>
             <canvas id="chart-edo-diff" height="210"></canvas>
+            <div class="chart-insight neutral" id="insight-edo-diff">Ejecuta el cálculo para ver la interpretación de esta gráfica.</div>
           </div>
         </div>
       </div>
@@ -1249,6 +1291,7 @@
             </div>
           </div>
           <canvas id="chart-integ" height="220"></canvas>
+          <div class="chart-insight neutral" id="insight-integ">Ejecuta el cálculo para ver la interpretación de esta gráfica.</div>
         </div>
 
         <div class="two-col">
@@ -1315,6 +1358,7 @@
             </div>
           </div>
           <canvas id="chart-deriv2" height="220"></canvas>
+          <div class="chart-insight neutral" id="insight-deriv2">Ejecuta el cálculo para ver la interpretación de esta gráfica.</div>
         </div>
 
         <div class="table-card">
@@ -1378,6 +1422,7 @@
               </div>
             </div>
             <canvas id="chart-costos" height="220"></canvas>
+            <div class="chart-insight neutral" id="insight-costos">Ejecuta el cálculo para ver la interpretación de esta gráfica.</div>
           </div>
           <div class="table-card">
             <div class="table-header">Análisis de Eficiencia por Nivel de Enfriamiento</div>
@@ -1398,6 +1443,23 @@
             </div>
           </div>
         </div>
+        
+        <div class="chart-card" style="margin-top:18px">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Sensibilidad de T_set</div>
+              <div class="chart-subtitle">Impacto en energía y costo al variar la consigna</div>
+            </div>
+          </div>
+          <canvas id="chart-sens" height="160"></canvas>
+          <div class="chart-insight neutral" id="insight-sens">Ejecuta el cálculo para ver la sensibilidad por T_set.</div>
+          <div style="margin-top:10px">
+            <table class="data-table">
+              <thead><tr><th>T_set</th><th>Energía AC (kWh)</th><th>Costo AC</th><th>Costo Total</th><th>Ahorro vs base</th></tr></thead>
+              <tbody id="tbl-savings"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
     </div><!-- /main -->
@@ -1405,6 +1467,8 @@
 
   <!-- ── CHART.JS ── -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
   <script>
     // ═══════════════════════════════════════════════════
@@ -1687,7 +1751,11 @@
 
       // Table
       const tbody = document.getElementById('tbl-bisec');
-      tbody.innerHTML = res.rows.map(r => `
+      tbody.innerHTML = res.rows.map(r => {
+        let rowClass = 'val-yellow';
+        if (r.err === null) rowClass = 'val-accent';
+        else if (r.err < 1) rowClass = 'val-green';
+        return `
     <tr>
       <td class="val-accent">${r.i}</td>
       <td>${r.a.toFixed(4)}</td>
@@ -1695,9 +1763,10 @@
       <td class="val-accent">${r.Tm.toFixed(6)}</td>
       <td style="color:${r.fa > 0 ? 'var(--green)' : 'var(--red)'}">${r.fa.toFixed(2)}</td>
       <td style="color:${Math.abs(r.fTm) < 1 ? 'var(--green)' : 'var(--yellow)'}">${r.fTm.toFixed(4)}</td>
-      <td class="${(() => { if(r.err===null) return 'val-accent'; return r.err < 1 ? 'val-green' : 'val-yellow'; })()}">${r.err === null ? '—' : r.err.toFixed(6) + '%'}</td>
+      <td class="${rowClass}">${r.err === null ? '—' : r.err.toFixed(6) + '%'}</td>
       <td>${r.err !== null && r.err < p.tol ? '<span class="badge green">✓ OK</span>' : '<span class="badge">Iterando</span>'}</td>
-    </tr>`).join('');
+    </tr>`;
+      }).join('');
 
       // f(T) chart
       const Tvals = [], fvals = [];
@@ -1735,6 +1804,18 @@
           }
         }
       });
+
+      const eqDelta = res.Teq - p.Tset;
+      setChartInsight(
+        'insight-bisec-fn',
+        `La raíz se ubica en <strong>${res.Teq.toFixed(2)}°C</strong>, ${Math.abs(eqDelta).toFixed(2)}°C ${eqDelta >= 0 ? 'por encima' : 'por debajo'} de la consigna. Eso confirma el punto de equilibrio térmico que cruza el eje en esta gráfica.`,
+        'safe'
+      );
+      setChartInsight(
+        'insight-bisec-conv',
+        `La bisección cerró en <strong>${res.rows.length} iteraciones</strong> con un error final de <strong>${lastErr ? lastErr.toFixed(6) : '0.000000'}%</strong>. La caída del error es consistente con una convergencia estable hacia la raíz.`,
+        lastErr !== null && lastErr < p.tol ? 'safe' : 'warning'
+      );
     }
 
     // ═══════════════════════════════════════════════════
@@ -1743,6 +1824,9 @@
     function renderEDO(p, edo) {
       const tMin = edo.times.map(t => (t / 60).toFixed(1));
       const lastRK = edo.rk4[edo.rk4.length - 1];
+      const diffData = edo.rk4.map((v, i) => Math.abs(v - edo.euler[i]));
+      const maxDiff = diffData.length ? Math.max(...diffData) : 0;
+      const meanDiff = diffData.length ? diffData.reduce((sum, value) => sum + value, 0) / diffData.length : 0;
 
       document.getElementById('edo-t0').textContent = p.T0.toFixed(2);
       document.getElementById('edo-tf').textContent = lastRK.toFixed(2);
@@ -1765,8 +1849,13 @@
         options: chartOpts('Tiempo (min)', 'Temperatura (°C)')
       });
 
+      setChartInsight(
+        'insight-edo',
+        `La simulación termina en <strong>${lastRK.toFixed(2)}°C</strong> desde una temperatura inicial de <strong>${p.T0.toFixed(2)}°C</strong>. ${p.method === 'rk4' ? 'RK4' : 'Euler'} es el método principal y sigue la evolución térmica con mayor estabilidad.`,
+        lastRK > 27 ? 'warning' : 'safe'
+      );
+
       // Diff chart
-      const diffData = edo.rk4.map((v, i) => Math.abs(v - edo.euler[i]));
       mkChart('chart-edo-diff', {
         type: 'line',
         data: {
@@ -1775,6 +1864,12 @@
         },
         options: chartOpts('Tiempo (min)', 'Diferencia (°C)')
       });
+
+      setChartInsight(
+        'insight-edo-diff',
+        `La diferencia entre RK4 y Euler se mantiene baja: máximo <strong>${maxDiff.toFixed(4)}°C</strong> y promedio <strong>${meanDiff.toFixed(4)}°C</strong>. Si esa brecha crece, Euler pierde precisión frente a RK4.`,
+        maxDiff < 0.05 ? 'safe' : 'warning'
+      );
 
       // Table (sample)
       const skip = Math.max(1, Math.floor(edo.times.length / 20));
@@ -1835,6 +1930,12 @@
         },
         options: chartOpts('Tiempo (min)', 'Q_cool [W]')
       });
+
+      setChartInsight(
+        'insight-integ',
+        `El área bajo la curva representa una energía de <strong>${simpKWh.toFixed(3)} kWh</strong> con Simpson y <strong>${trapKWh.toFixed(3)} kWh</strong> con Trapecio. La diferencia relativa es de <strong>${diffPct.toFixed(6)}%</strong>, así que ambos métodos coinciden casi por completo.`,
+        diffPct < 0.1 ? 'safe' : 'warning'
+      );
     }
 
     // ═══════════════════════════════════════════════════
@@ -1869,6 +1970,12 @@
         },
         options: chartOpts('Tiempo (min)', 'dT/dt (°C/min)')
       });
+
+      setChartInsight(
+        'insight-deriv2',
+        `La tasa máxima observada alcanza <strong>${maxD.toFixed(4)}°C/min</strong> en <strong>${derivs[maxIdx].t} min</strong>, mientras que el mínimo llega a <strong>${minD.toFixed(4)}°C/min</strong>. Se detectan <strong>${riskCount}</strong> puntos por encima del umbral de riesgo.`,
+        riskCount > 0 ? 'warning' : 'safe'
+      );
 
       // Menor muestra para la tabla
       const skip = Math.max(1, Math.floor(derivs.length / 25));
@@ -1905,6 +2012,12 @@
         },
         options: chartOpts('Tiempo (min)', 'dT/dt (°C/min)')
       });
+
+      setChartInsight(
+        'insight-deriv',
+        `La derivada más alta del dashboard es <strong>${Math.abs(maxD).toFixed(4)}°C/min</strong> y resume el ritmo de cambio térmico del sistema. Cuando esta curva sube, la sala se acerca más rápido a una zona de riesgo.`,
+        maxD > 0.5 ? 'warning' : 'safe'
+      );
     }
 
     // ═══════════════════════════════════════════════════
@@ -1955,12 +2068,75 @@
           }
         }
       });
+
+      setChartInsight(
+        'insight-costos',
+        `La comparación muestra que bajar demasiado la consigna encarece el AC porque el COP cae. Pasar de <strong>18°C</strong> a <strong>22°C</strong> representa un ahorro de <strong>${formatMon(ahorro)} diarios</strong>, manteniendo un rango térmico seguro.`,
+        'safe'
+      );
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  SENSITIVITY ANALYSIS (T_set)
+    // ═══════════════════════════════════════════════════
+    function computeSensitivity(p) {
+      if (!p) return null;
+      const baseT = Number(p.Tset);
+      const deltas = [-3, -2, -1, 0, 1, 2, 3];
+      const scenarios = deltas.map(d => ({ tset: baseT + d, d }));
+      const results = [];
+      for (const s of scenarios) {
+        const p2 = { ...p, Tset: s.tset };
+        const edoRes = calcEDO(p2);
+        const integRes = calcIntegracion(p2, edoRes);
+        const cost = calcCostos(p2, integRes, edoRes);
+        const acKWh = (integRes.trap / 3600000) / (cost && cost.cop_actual ? cost.cop_actual : 1); // approximate
+        results.push({ tset: s.tset, acKWh: acKWh, cost_ac: cost ? cost.c_ac : 0, cost_total: cost ? cost.c_total : 0, edo: edoRes, integ: integRes });
+      }
+      return { base: baseT, rows: results };
+    }
+
+    function renderSensitivity(p) {
+      const sens = computeSensitivity(p);
+      if (!sens) return;
+      const labels = sens.rows.map(r => r.tset + '°C');
+      const costs = sens.rows.map(r => r.cost_total);
+      const energies = sens.rows.map(r => Number((r.acKWh || 0).toFixed(3)));
+
+      mkChart('chart-sens', {
+        type: 'line',
+        data: { labels, datasets: [
+          { label: 'Costo total (COP/día)', data: costs, borderColor: '#00d4ff', borderWidth: 2, pointRadius: 4, fill: false },
+          { label: 'Energía AC (kWh)', data: energies, borderColor: '#ffd700', borderWidth: 2, pointRadius: 4, fill: true, backgroundColor: 'rgba(255,215,0,0.06)' }
+        ] },
+        options: chartOpts('T_set', 'Valor')
+      });
+
+      // Fill table
+      const tbody = document.getElementById('tbl-savings');
+      const baseCost = sens.rows.find(r => r.tset === sens.base)?.cost_total || sens.rows[Math.floor(sens.rows.length/2)].cost_total;
+      tbody.innerHTML = sens.rows.map(r => {
+        const diff = baseCost - r.cost_total;
+        const diffText = diff > 0 ? `+$${Math.round(diff).toLocaleString('es-CO')}` : `-$${Math.round(Math.abs(diff)).toLocaleString('es-CO')}`;
+        return `<tr>
+          <td>${r.tset}°C</td>
+          <td>${(r.acKWh || 0).toFixed(3)}</td>
+          <td>${r.cost_ac ? '$' + Math.round(r.cost_ac).toLocaleString('es-CO') : '--'}</td>
+          <td>${r.cost_total ? '$' + Math.round(r.cost_total).toLocaleString('es-CO') : '--'}</td>
+          <td>${diffText}</td>
+        </tr>`;
+      }).join('');
+
+      // Insight
+      const best = sens.rows.reduce((a,b) => (a.cost_total < b.cost_total ? a : b));
+      setChartInsight('insight-sens', `El escenario con menor costo registrado es <strong>${best.tset}°C</strong> con un costo diario estimado de <strong>$${Math.round(best.cost_total).toLocaleString('es-CO')}</strong>.`, 'safe');
+      return sens;
     }
 
     // ═══════════════════════════════════════════════════
     //  DASHBOARD MAIN CHART
     // ═══════════════════════════════════════════════════
-    function renderDashboard(p, bisec, edo, integResult) {
+    function renderDashboard(p, bisec, edo, integResult, deriv) {
       const tMin = edo.times.map(t => (t / 60).toFixed(1));
       const Teq = bisec ? bisec.Teq : null;
 
@@ -1993,8 +2169,38 @@
         options: chartOpts('Tiempo (min)', 'Potencia [W]')
       });
 
-      // Alert
       const Tmax = Math.max(...edo.rk4);
+      const finalQc = Qcvals.length ? Qcvals[Qcvals.length - 1] : 0;
+      const finalGap = Qg - finalQc;
+      const meanGap = Qcvals.length ? Qcvals.reduce((acc, value) => acc + Math.abs(Qg - value), 0) / Qcvals.length : 0;
+      const mainTempStatus = Tmax > 27 ? 'por encima del rango recomendado' : 'dentro del rango recomendado';
+      const eqRelativeStatus = Teq >= p.Tset ? 'por encima' : 'por debajo';
+      const derivMax = deriv && deriv.length ? Math.max(...deriv.map(d => Math.abs(d.d))) : 0;
+      const derivHasRisk = deriv && deriv.some(d => d.d > 0.5);
+      const mainInsightText = bisec && Number.isFinite(Teq)
+        ? `La simulación registra una temperatura máxima de <strong>${Tmax.toFixed(2)}°C</strong>, ${mainTempStatus}. El equilibrio estimado queda en <strong>${Teq.toFixed(2)}°C</strong>, ${Math.abs(Teq - p.Tset).toFixed(2)}°C ${eqRelativeStatus} de la consigna.`
+        : `La simulación registra una temperatura máxima de <strong>${Tmax.toFixed(2)}°C</strong>. No se pudo confirmar una raíz de equilibrio con el intervalo evaluado, así que la curva térmica debe leerse junto al resto de los resultados.`;
+      const derivInsightText = deriv && deriv.length
+        ? `La derivada más alta del dashboard es <strong>${derivMax.toFixed(4)}°C/min</strong> y resume el ritmo de cambio térmico del sistema. Cuando esta curva sube, la sala se acerca más rápido a una zona de riesgo.`
+        : `La curva de derivada resume el ritmo térmico del sistema. Ejecuta el cálculo para ver el pico de cambio y el instante de mayor riesgo.`;
+
+      setChartInsight(
+        'insight-main',
+        mainInsightText,
+        Tmax > 27 ? 'warning' : 'safe'
+      );
+      setChartInsight(
+        'insight-balance',
+        `La potencia generada es de <strong>${Qg.toFixed(0)} W</strong> y al final la potencia de enfriamiento queda <strong>${finalGap >= 0 ? 'por debajo' : 'por encima'}</strong> en <strong>${Math.abs(finalGap).toFixed(0)} W</strong>. El desbalance promedio es de <strong>${meanGap.toFixed(0)} W</strong>, por lo que el sistema ${finalGap > 0 ? 'tiende a calentarse' : 'tiende a estabilizarse o enfriarse'}.`,
+        finalGap > 0 ? 'warning' : 'safe'
+      );
+      setChartInsight(
+        'insight-deriv',
+        derivInsightText,
+        derivHasRisk ? 'warning' : 'safe'
+      );
+
+      // Alert
       const alertDash = document.getElementById('alert-dash');
       const alertBox = document.getElementById('alert-box');
 
@@ -2041,6 +2247,383 @@
           }
         }
       };
+    }
+
+    function setChartInsight(id, html, tone = 'neutral') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = 'chart-insight ' + tone;
+      el.innerHTML = html;
+    }
+
+    function clonePdfChartConfig(config) {
+      const clone = typeof structuredClone === 'function'
+        ? structuredClone(config)
+        : JSON.parse(JSON.stringify(config));
+      if (!clone.options) clone.options = {};
+      clone.options.responsive = false;
+      clone.options.maintainAspectRatio = false;
+      clone.options.animation = false;
+      return clone;
+    }
+
+    function buildPdfChartConfig(id) {
+      const p = state && state.p ? state.p : null;
+      const bisec = state && state.bisec ? state.bisec : null;
+      const edo = state && state.edo ? state.edo : null;
+      const integ = state && state.integ ? state.integ : null;
+      const deriv = state && state.deriv ? state.deriv : null;
+      const costRes = state && state.costRes ? state.costRes : null;
+      if (!p || !edo) return null;
+
+      const tMin = edo.times.map(t => (t / 60).toFixed(1));
+      if (id === 'chart-main') {
+        const Teq = bisec ? bisec.Teq : null;
+        return {
+          type: 'line',
+          data: {
+            labels: tMin,
+            datasets: [
+              { label: 'Temperatura sala', data: edo.rk4, borderColor: '#00d4ff', borderWidth: 2.5, pointRadius: 0, fill: true, backgroundColor: 'rgba(0,212,255,0.04)', tension: 0.3 },
+              { label: 'Límite crítico 27°C', data: tMin.map(() => 27), borderColor: 'rgba(255,71,87,0.7)', borderWidth: 1.5, borderDash: [6, 4], pointRadius: 0 },
+              { label: 'T. equilibrio', data: Teq ? tMin.map(() => Teq) : [], borderColor: 'rgba(0,255,157,0.6)', borderWidth: 1.5, borderDash: [4, 3], pointRadius: 0 },
+              { label: 'T. objetivo AC', data: tMin.map(() => p.Tset), borderColor: 'rgba(255,215,0,0.4)', borderWidth: 1, borderDash: [3, 3], pointRadius: 0 }
+            ]
+          },
+          options: chartOpts('Tiempo (min)', 'Temperatura (°C)')
+        };
+      }
+      if (id === 'chart-balance') {
+        const Qg = Qgen(p);
+        const Qcvals = edo.rk4.map(T => Qcool(T, p));
+        return {
+          type: 'line',
+          data: {
+            labels: tMin,
+            datasets: [
+              { label: 'Q_gen [W]', data: tMin.map(() => Qg), borderColor: '#ff4757', borderWidth: 2, pointRadius: 0, borderDash: [5, 3] },
+              { label: 'Q_cool [W]', data: Qcvals, borderColor: '#00ff9d', borderWidth: 2, pointRadius: 0, tension: 0.3 }
+            ]
+          },
+          options: chartOpts('Tiempo (min)', 'Potencia [W]')
+        };
+      }
+      if (id === 'chart-bisec-fn' && bisec) {
+        const Tvals = [], fvals = [];
+        for (let T = p.Tset; T <= p.Tamb + 30; T += 0.5) {
+          Tvals.push(T.toFixed(1));
+          fvals.push(fT(T, p));
+        }
+        return {
+          type: 'line',
+          data: {
+            labels: Tvals,
+            datasets: [
+              { label: 'f(T)', data: fvals, borderColor: '#00d4ff', borderWidth: 2, pointRadius: 0, fill: false, tension: 0.3 },
+              { label: 'f(T)=0', data: Tvals.map(() => 0), borderColor: 'rgba(255,71,87,0.5)', borderWidth: 1, borderDash: [5, 5], pointRadius: 0 },
+              { label: 'T_eq', data: Tvals.map(t => +t === Math.round(bisec.Teq * 2) / 2 ? 0 : null), borderColor: '#00ff9d', pointRadius: 6, pointBackgroundColor: '#00ff9d', showLine: false }
+            ]
+          },
+          options: chartOpts('Temperatura (°C)', 'f(T) [W]')
+        };
+      }
+      if (id === 'chart-bisec-conv' && bisec) {
+        const errData = bisec.rows.filter(r => r.err !== null).map(r => ({ x: r.i, y: r.err }));
+        return {
+          type: 'line',
+          data: {
+            datasets: [
+              { label: 'Error (%)', data: errData, borderColor: '#ffd700', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#ffd700', fill: false },
+              { label: 'Tolerancia', data: errData.map(d => ({ x: d.x, y: p.tol })), borderColor: 'rgba(255,71,87,0.5)', borderDash: [4, 4], pointRadius: 0, fill: false }
+            ]
+          },
+          options: {
+            ...chartOpts('Iteración', 'Error (%)'),
+            scales: {
+              x: chartOpts().scales.x,
+              y: { ...chartOpts().scales.y, type: 'logarithmic', title: { display: true, text: 'Error (%) — escala log' } }
+            }
+          }
+        };
+      }
+      if (id === 'chart-edo') {
+        return {
+          type: 'line',
+          data: {
+            labels: tMin,
+            datasets: [
+              { label: 'RK4', data: edo.rk4, borderColor: '#00d4ff', borderWidth: 2, pointRadius: 0, fill: false, tension: 0.2 },
+              { label: 'Euler', data: edo.euler, borderColor: '#ff8c42', borderWidth: 1.5, pointRadius: 0, fill: false, borderDash: [4, 3], tension: 0.2 },
+              { label: 'T_crit (27°C)', data: tMin.map(() => 27), borderColor: 'rgba(255,71,87,0.6)', borderWidth: 1, borderDash: [6, 4], pointRadius: 0 },
+              { label: 'T_set', data: tMin.map(() => p.Tset), borderColor: 'rgba(0,255,157,0.4)', borderWidth: 1, borderDash: [6, 4], pointRadius: 0 }
+            ]
+          },
+          options: chartOpts('Tiempo (min)', 'Temperatura (°C)')
+        };
+      }
+      if (id === 'chart-edo-diff') {
+        const diffData = edo.rk4.map((v, i) => Math.abs(v - edo.euler[i]));
+        return {
+          type: 'line',
+          data: {
+            labels: tMin,
+            datasets: [{ label: '|RK4 - Euler|', data: diffData, borderColor: '#ff8c42', borderWidth: 2, fill: true, backgroundColor: 'rgba(255,140,66,0.08)', pointRadius: 0, tension: 0.3 }]
+          },
+          options: chartOpts('Tiempo (min)', 'Diferencia (°C)')
+        };
+      }
+      if (id === 'chart-integ' && integ) {
+        return {
+          type: 'line',
+          data: {
+            labels: tMin,
+            datasets: [{ label: 'Q_cool(t) [W]', data: integ.Q, borderColor: '#ffd700', borderWidth: 2, pointRadius: 0, fill: true, backgroundColor: 'rgba(255,215,0,0.08)', tension: 0.3 }]
+          },
+          options: chartOpts('Tiempo (min)', 'Q_cool [W]')
+        };
+      }
+      if (id === 'chart-deriv2' && deriv) {
+        const tLabels = deriv.map(d => d.t);
+        const dData = deriv.map(d => d.d);
+        return {
+          type: 'line',
+          data: {
+            labels: tLabels,
+            datasets: [
+              { label: 'dT/dt (°C/min)', data: dData, borderColor: '#00d4ff', borderWidth: 2, pointRadius: 0, fill: false, tension: 0.3 },
+              { label: 'Umbral riesgo (0.5)', data: tLabels.map(() => 0.5), borderColor: 'rgba(255,71,87,0.7)', borderWidth: 1, borderDash: [5, 4], pointRadius: 0 },
+              { label: 'dT/dt = 0', data: tLabels.map(() => 0), borderColor: 'rgba(0,255,157,0.4)', borderWidth: 1, borderDash: [3, 3], pointRadius: 0 }
+            ]
+          },
+          options: chartOpts('Tiempo (min)', 'dT/dt (°C/min)')
+        };
+      }
+      if (id === 'chart-costos' && costRes) {
+        return {
+          type: 'bar',
+          data: {
+            labels: costRes.escenarios.map(e => e.nombre + ' (' + e.tset + '°C)'),
+            datasets: [
+              { label: 'Costo AC', data: costRes.escenarios.map(e => e.cost_ac), backgroundColor: '#0099cc' },
+              { label: 'Costo Servidores', data: costRes.escenarios.map(e => costRes.c_serv), backgroundColor: '#1e3048' }
+            ]
+          },
+          options: {
+            ...chartOpts('Nivel de Enfriamiento', 'Costo Operativo 24h (COP)'),
+            scales: { x: { stacked: true }, y: { stacked: true } }
+          }
+        };
+      }
+      return null;
+    }
+
+    function getPdfChartDataUrl(id) {
+      const pdfConfig = buildPdfChartConfig(id);
+      try {
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = 1400;
+        tempCanvas.height = 780;
+        tempCanvas.style.position = 'fixed';
+        tempCanvas.style.left = '-10000px';
+        tempCanvas.style.top = '0';
+        tempCanvas.style.pointerEvents = 'none';
+        tempCanvas.style.opacity = '0';
+        document.body.appendChild(tempCanvas);
+
+        if (!pdfConfig) throw new Error('No se pudo reconstruir la gráfica ' + id);
+
+        const tempConfig = clonePdfChartConfig(pdfConfig);
+        tempConfig.options.devicePixelRatio = 1;
+
+        const tempChart = new Chart(tempCanvas, tempConfig);
+        tempChart.update('none');
+        const dataUrl = tempChart.toBase64Image('image/png', 1);
+        tempChart.destroy();
+        tempCanvas.remove();
+        globalThis.__pdfChartCaptureErrors = globalThis.__pdfChartCaptureErrors || {};
+        delete globalThis.__pdfChartCaptureErrors[id];
+        return dataUrl;
+      } catch (error) {
+        globalThis.__pdfChartCaptureErrors = globalThis.__pdfChartCaptureErrors || {};
+        globalThis.__pdfChartCaptureErrors[id] = error && error.message ? error.message : String(error);
+        return null;
+      }
+    }
+
+    function renderFallbackChartDataUrl(canvas, config) {
+      const ctx = canvas.getContext('2d');
+      const width = canvas.width;
+      const height = canvas.height;
+      const data = config && config.data ? config.data : { labels: [], datasets: [] };
+      const labels = Array.isArray(data.labels) ? data.labels : [];
+      const datasets = Array.isArray(data.datasets) ? data.datasets : [];
+      const type = config && config.type === 'bar' ? 'bar' : 'line';
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.strokeStyle = '#d9d9d9';
+      ctx.fillStyle = '#222';
+      ctx.lineWidth = 1;
+      ctx.font = '26px Times New Roman';
+      ctx.fillText('ThermoServer', 50, 38);
+
+      const padLeft = 90;
+      const padRight = 35;
+      const padTop = 60;
+      const padBottom = 80;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+      const plotX = padLeft;
+      const plotY = padTop;
+      const plotBottom = plotY + plotH;
+
+      const parsedSeries = datasets.map(ds => {
+        const raw = Array.isArray(ds.data) ? ds.data : [];
+        return raw.map((value, index) => {
+          if (value === null || value === undefined || value === '') return null;
+          if (typeof value === 'object') {
+            const x = value.x !== undefined ? Number(value.x) : index;
+            const y = value.y !== undefined ? Number(value.y) : Number(value.v);
+            return { x, y };
+          }
+          return { x: index, y: Number(value) };
+        }).filter(Boolean);
+      });
+
+      const allX = parsedSeries.flatMap(series => series.map(point => point.x));
+      const allY = parsedSeries.flatMap(series => series.map(point => point.y));
+      const xMin = allX.length ? Math.min(...allX) : 0;
+      const xMax = allX.length ? Math.max(...allX) : Math.max(labels.length - 1, 1);
+      let yMin = allY.length ? Math.min(...allY) : 0;
+      let yMax = allY.length ? Math.max(...allY) : 1;
+      if (type === 'bar' && yMin > 0) yMin = 0;
+      if (yMin === yMax) {
+        yMin -= 1;
+        yMax += 1;
+      }
+      const yPad = (yMax - yMin) * 0.08;
+      yMin -= yPad;
+      yMax += yPad;
+      const scaleX = value => plotX + ((value - xMin) / ((xMax - xMin) || 1)) * plotW;
+      const scaleY = value => plotBottom - ((value - yMin) / ((yMax - yMin) || 1)) * plotH;
+
+      // Grid and axes
+      ctx.strokeStyle = '#dcdcdc';
+      ctx.fillStyle = '#555';
+      ctx.font = '18px Times New Roman';
+      for (let i = 0; i <= 5; i++) {
+        const y = plotY + (plotH / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(plotX, y);
+        ctx.lineTo(plotX + plotW, y);
+        ctx.stroke();
+        const val = yMax - ((yMax - yMin) / 5) * i;
+        ctx.fillText(Number.isFinite(val) ? val.toFixed(2) : '', 12, y + 6);
+      }
+      for (let i = 0; i <= 6; i++) {
+        const x = plotX + (plotW / 6) * i;
+        ctx.beginPath();
+        ctx.moveTo(x, plotY);
+        ctx.lineTo(x, plotBottom);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#222';
+      ctx.beginPath();
+      ctx.moveTo(plotX, plotY);
+      ctx.lineTo(plotX, plotBottom);
+      ctx.lineTo(plotX + plotW, plotBottom);
+      ctx.stroke();
+
+      // Legend
+      ctx.font = '20px Times New Roman';
+      datasets.forEach((ds, index) => {
+        const color = ds.borderColor || ds.backgroundColor || '#0099cc';
+        const lx = plotX + index * 220;
+        const ly = 30;
+        ctx.fillStyle = color;
+        ctx.fillRect(lx, ly - 12, 18, 6);
+        ctx.fillStyle = '#222';
+        ctx.fillText(String(ds.label || `Serie ${index + 1}`), lx + 28, ly - 5);
+      });
+
+      if (type === 'bar') {
+        const labelCount = labels.length || (datasets[0] && Array.isArray(datasets[0].data) ? datasets[0].data.length : 0);
+        const groupWidth = plotW / Math.max(labelCount, 1);
+        const barWidth = groupWidth / Math.max(datasets.length + 1, 2);
+        datasets.forEach((ds, dsIndex) => {
+          const color = ds.backgroundColor || ds.borderColor || '#0099cc';
+          const values = Array.isArray(ds.data) ? ds.data : [];
+          values.forEach((value, i) => {
+            if (value === null || value === undefined || value === '') return;
+            const num = Number(value);
+            const x = plotX + i * groupWidth + dsIndex * barWidth + barWidth * 0.5;
+            const y = scaleY(num);
+            ctx.fillStyle = color;
+            ctx.fillRect(x, y, barWidth * 0.8, plotBottom - y);
+          });
+        });
+
+        ctx.fillStyle = '#555';
+        ctx.font = '16px Times New Roman';
+        for (let i = 0; i < labelCount; i += Math.max(1, Math.ceil(labelCount / 8))) {
+          const x = plotX + i * groupWidth + groupWidth / 2;
+          ctx.save();
+          ctx.translate(x, plotBottom + 18);
+          ctx.rotate(-Math.PI / 4);
+          ctx.fillText(String(labels[i] ?? i), -20, 0);
+          ctx.restore();
+        }
+      } else {
+        datasets.forEach((ds, dsIndex) => {
+          const color = ds.borderColor || ds.backgroundColor || '#0099cc';
+          const series = parsedSeries[dsIndex] || [];
+          if (!series.length) return;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          series.forEach((point, pointIndex) => {
+            const x = scaleX(point.x);
+            const y = scaleY(point.y);
+            if (pointIndex === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = '#555';
+        ctx.font = '16px Times New Roman';
+        const tickCount = 8;
+        for (let i = 0; i < tickCount; i++) {
+          const index = Math.round((labels.length - 1) * (i / Math.max(tickCount - 1, 1)));
+          const x = plotX + (plotW / Math.max(tickCount - 1, 1)) * i;
+          const label = labels[index] ?? index;
+          ctx.save();
+          ctx.translate(x, plotBottom + 18);
+          ctx.rotate(-Math.PI / 4);
+          ctx.fillText(String(label), -20, 0);
+          ctx.restore();
+        }
+      }
+
+      return canvas.toDataURL('image/png', 1);
+    }
+
+    function pdfAddWrappedText(doc, text, x, y, maxWidth, lineHeight = 5) {
+      const lines = doc.splitTextToSize(String(text || ''), maxWidth);
+      doc.text(lines, x, y);
+      return y + (lines.length * lineHeight);
+    }
+
+    function pdfAddHeader(doc, title, subtitle, pageWidth) {
+      doc.setFont('times', 'bold');
+      doc.setFontSize(18);
+      doc.text(title, 14, 16);
+      if (subtitle) {
+        doc.setFont('times', 'normal');
+        doc.setFontSize(10);
+        doc.text(subtitle, 14, 23);
+      }
+      doc.setDrawColor(160);
+      doc.line(14, 26, pageWidth - 14, 26);
     }
 
     // ═══════════════════════════════════════════════════
@@ -2128,12 +2711,13 @@
       const maxD = deriv && deriv.length ? Math.max(...deriv.map(d => Math.abs(d.d))) : 0;
       document.getElementById('kv-drate').textContent = maxD.toFixed(2);
 
-      renderDashboard(p, bisec, edo, integ);
+      renderDashboard(p, bisec, edo, integ, deriv);
       if (bisec) renderBiseccion(p, bisec);
       renderEDO(p, edo);
       renderIntegracion(p, integ, edo);
       renderDiferenciacion(p, deriv);
       renderCostos(p, costRes);
+      try { renderSensitivity(p); } catch(e) { console.warn('Sens. render error', e); }
       document.getElementById('loader').classList.remove('show');
     }
 
@@ -2158,9 +2742,9 @@
       // Load persisted settings if exist
       const storedP = localStorage.getItem('maxPuntosGrafico');
       const storedS = localStorage.getItem('maxPasosSimulacion');
-      slP.value = storedP ? storedP : (globalThis.MAX_PUNTOS_GRAFICO || lblP.textContent || 600);
+      slP.value = storedP || globalThis.MAX_PUNTOS_GRAFICO || lblP.textContent || 600;
       lblP.textContent = slP.value;
-      slS.value = storedS ? storedS : (globalThis.MAX_PASOS_SIMULACION || lblS.textContent || 10000);
+      slS.value = storedS || globalThis.MAX_PASOS_SIMULACION || lblS.textContent || 10000;
       lblS.textContent = slS.value;
       globalThis.MAX_PUNTOS_GRAFICO = +slP.value;
       globalThis.MAX_PASOS_SIMULACION = +slS.value;
@@ -2171,7 +2755,7 @@
     window.addEventListener('load', () => { initAdvancedControls(); setTimeout(runAll, 300); });
 
     // Inicializar Web Worker si está disponible
-    if (window.Worker) {
+    if (globalThis.Worker) {
       try {
         calcWorker = new Worker('worker.js');
         calcWorker.onmessage = (ev) => {
@@ -2200,8 +2784,8 @@
 
     // U(t) CSV parsing and COP table parsing
     function parseCSV(text) {
-      const lines = text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l);
-      const rows = lines.map(l => l.split(/,|;|\t/).map(s => s.trim()));
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const rows = lines.map(l => l.split(/[;,\t]/).map(s => s.trim()));
       return rows;
     }
 
@@ -2266,18 +2850,279 @@
     }
 
     function exportResults() {
-      if (!state || !state.p) { showAlert('warning', 'No hay resultados para exportar. Ejecuta el cálculo primero.'); return; }
-      const data = { meta: { generated: new Date().toISOString() }, state };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'thermoresultados.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showAlert('safe', 'Resultados exportados (JSON)');
+      if (!state || !state.p) {
+        showAlert('warning', 'No hay resultados para exportar. Ejecuta el cálculo primero.');
+        return;
+      }
+
+      const jsPDFCtor = globalThis.jspdf && globalThis.jspdf.jsPDF ? globalThis.jspdf.jsPDF : null;
+      if (!jsPDFCtor) {
+        showAlert('danger', 'No se pudo cargar la librería PDF. Revisa la conexión a internet e inténtalo de nuevo.');
+        return;
+      }
+
+      const doc = new jsPDFCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      doc.setProperties({
+        title: 'ThermoServer - Informe de resultados',
+        subject: 'Resultados completos de la simulación térmica',
+        author: 'ThermoServer',
+        creator: 'ThermoServer'
+      });
+      doc.setFont('times', 'normal');
+      doc.setLineHeightFactor(1.2);
+
+      const bisec = state.bisec;
+      const edo = state.edo;
+      const integ = state.integ;
+      const deriv = state.deriv;
+      const costRes = state.costRes;
+      const pageMargin = 14;
+      const summaryWidth = doc.internal.pageSize.getWidth() - (pageMargin * 2);
+      const originalPanelId = document.querySelector('.panel.active') ? document.querySelector('.panel.active').id : 'panel-dashboard';
+      globalThis.__pdfCapturePanelId = originalPanelId;
+
+      const Tmax = edo && edo.rk4 && edo.rk4.length ? Math.max(...edo.rk4) : Number.NaN;
+      const riskCount = deriv && deriv.length ? deriv.filter(d => d.d > 0.5).length : 0;
+      const maxD = deriv && deriv.length ? Math.max(...deriv.map(d => Math.abs(d.d))) : 0;
+      const lastErr = bisec && bisec.rows && bisec.rows.length ? bisec.rows[bisec.rows.length - 1].err : null;
+      const trapKWh = integ ? integ.trap / 3600000 : 0;
+      const simpKWh = integ ? integ.simp / 3600000 : 0;
+      const diffPct = simpKWh ? Math.abs((simpKWh - trapKWh) / simpKWh * 100) : 0;
+      const ahorro = costRes && costRes.escenarios && costRes.escenarios.length >= 2
+        ? costRes.escenarios[0].cost_total - costRes.escenarios[1].cost_total
+        : 0;
+
+      const mainInsight = document.getElementById('insight-main') ? document.getElementById('insight-main').innerText : '';
+      const balanceInsight = document.getElementById('insight-balance') ? document.getElementById('insight-balance').innerText : '';
+      const bisecFnInsight = document.getElementById('insight-bisec-fn') ? document.getElementById('insight-bisec-fn').innerText : '';
+      const bisecConvInsight = document.getElementById('insight-bisec-conv') ? document.getElementById('insight-bisec-conv').innerText : '';
+      const edoInsight = document.getElementById('insight-edo') ? document.getElementById('insight-edo').innerText : '';
+      const edoDiffInsight = document.getElementById('insight-edo-diff') ? document.getElementById('insight-edo-diff').innerText : '';
+      const integInsight = document.getElementById('insight-integ') ? document.getElementById('insight-integ').innerText : '';
+      const derivInsight = document.getElementById('insight-deriv2') ? document.getElementById('insight-deriv2').innerText : '';
+      const costsInsight = document.getElementById('insight-costos') ? document.getElementById('insight-costos').innerText : '';
+
+      const safeText = (value, fallback) => (value === undefined || value === null || value === '' ? fallback : String(value));
+      let temperatureStatus = 'Sin dato';
+      if (Number.isFinite(Tmax)) {
+        if (Tmax > 35) temperatureStatus = 'Critico';
+        else if (Tmax > 27) temperatureStatus = 'Advertencia';
+        else temperatureStatus = 'Estable';
+      }
+
+      const chartImage = (id) => getPdfChartDataUrl(id);
+      const addPageFooter = () => {
+        const total = doc.getNumberOfPages();
+        for (let i = 1; i <= total; i++) {
+          doc.setPage(i);
+          doc.setFont('times', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(120);
+          doc.text(`Página ${i} de ${total}`, doc.internal.pageSize.getWidth() - pageMargin, doc.internal.pageSize.getHeight() - 8, { align: 'right' });
+        }
+      };
+
+      pdfAddHeader(doc, 'ThermoServer - Informe de resultados', `Generado el ${new Date().toLocaleString('es-CO')}`, doc.internal.pageSize.getWidth());
+      let y = 34;
+
+      doc.setFont('times', 'bold');
+      doc.setFontSize(14);
+      doc.text('Resumen ejecutivo', pageMargin, y);
+      y += 6;
+      doc.setFont('times', 'normal');
+      doc.setFontSize(11);
+      const maxTempText = Number.isFinite(Tmax) ? Tmax.toFixed(2) : '--';
+      let summaryText = `No se pudo confirmar una raíz de equilibrio con el intervalo evaluado. Aun así, el informe resume la evolución térmica, la comparación numérica entre Euler y RK4, la energía disipada y el impacto económico de la consigna de enfriamiento.`;
+      if (bisec && Number.isFinite(bisec.Teq)) {
+        summaryText = `La simulación muestra una temperatura de equilibrio cercana a ${bisec.Teq.toFixed(2)} °C y una temperatura máxima de ${maxTempText} °C. El sistema se evalúa como ${temperatureStatus.toLowerCase()}, con ${riskCount} puntos de derivada por encima del umbral de riesgo y un ahorro estimado de ${costRes ? '$' + Math.round(ahorro).toLocaleString('es-CO') : '--'} diarios al pasar de 18 °C a 22 °C en el escenario de costos.`;
+      }
+      y = pdfAddWrappedText(doc, summaryText, pageMargin, y, summaryWidth, 5.5) + 2;
+
+      doc.setFont('times', 'bold');
+      doc.setFontSize(13);
+      doc.text('Indicadores principales', pageMargin, y);
+      y += 2;
+
+      const metricsBody = [
+        ['Temperatura de equilibrio', bisec && Number.isFinite(bisec.Teq) ? `${bisec.Teq.toFixed(2)} °C` : '--', bisec && Number.isFinite(bisec.Teq) ? 'Raíz encontrada con bisección' : 'No se confirmó raíz'],
+        ['Temperatura máxima', Number.isFinite(Tmax) ? `${Tmax.toFixed(2)} °C` : '--', temperatureStatus],
+        ['Energía disipada 24h', `${simpKWh.toFixed(3)} kWh`, `Diferencia Simpson vs Trapecio: ${diffPct.toFixed(6)}%`],
+        ['Máx. dT/dt', `${maxD.toFixed(4)} °C/min`, `${riskCount} puntos en riesgo`],
+        ['Costo total diario', costRes ? '$' + Math.round(costRes.c_total).toLocaleString('es-CO') : '--', `Ahorro 18°C -> 22°C: $${Math.round(ahorro).toLocaleString('es-CO')}`],
+        ['Iteraciones bisección', bisec ? `${bisec.rows.length}` : '--', `Error final: ${lastErr !== null && lastErr !== undefined ? lastErr.toFixed(6) + '%' : '--'}`]
+      ];
+
+      if (doc.autoTable) {
+        doc.autoTable({
+          startY: y,
+          head: [['Indicador', 'Valor', 'Lectura']],
+          body: metricsBody,
+          theme: 'grid',
+          styles: { font: 'times', fontSize: 9, cellPadding: 2.2, textColor: 20, lineColor: [210, 210, 210], lineWidth: 0.2 },
+          headStyles: { fillColor: [13, 21, 32], textColor: 255, fontStyle: 'bold', font: 'times' },
+          alternateRowStyles: { fillColor: [248, 248, 248] },
+          margin: { left: pageMargin, right: pageMargin }
+        });
+        y = doc.lastAutoTable.finalY + 6;
+      }
+
+      doc.setFont('times', 'bold');
+      doc.setFontSize(13);
+      doc.text('Lectura general', pageMargin, y);
+      y += 6;
+      doc.setFont('times', 'normal');
+      doc.setFontSize(10.5);
+      const quickNotes = [
+        `- Estado térmico: ${temperatureStatus}.`,
+        `- Bisección: ${safeText(bisecFnInsight, 'sin interpretación disponible')}.`,
+        `- Convergencia: ${safeText(bisecConvInsight, 'sin interpretación disponible')}.`,
+        `- EDO: ${safeText(edoInsight, 'sin interpretación disponible')}.`,
+        `- Integración: ${safeText(integInsight, 'sin interpretación disponible')}.`,
+        `- Costos: ${safeText(costsInsight, 'sin interpretación disponible')}.`
+      ];
+      quickNotes.forEach(note => {
+        y = pdfAddWrappedText(doc, note, pageMargin, y, summaryWidth, 5) + 1;
+      });
+
+      const addLandscapeChartPage = (title, chartId, insightText, note) => {
+        doc.addPage('a4', 'landscape');
+        const w = doc.internal.pageSize.getWidth();
+        pdfAddHeader(doc, title, note, w);
+        const img = chartImage(chartId);
+        const imgW = w - (pageMargin * 2);
+        const imgH = 82;
+        if (img) {
+          doc.addImage(img, 'PNG', pageMargin, 34, imgW, imgH);
+        } else {
+          doc.setFont('times', 'italic');
+          doc.setFontSize(11);
+          doc.text('No fue posible capturar la gráfica.', pageMargin, 44);
+        }
+        doc.setFont('times', 'bold');
+        doc.setFontSize(12);
+        doc.text('Interpretación', pageMargin, 125);
+        doc.setFont('times', 'normal');
+        doc.setFontSize(10.5);
+        pdfAddWrappedText(doc, safeText(insightText, 'Sin interpretación disponible.'), pageMargin, 131, w - (pageMargin * 2), 5);
+      };
+
+      addLandscapeChartPage('Gráfica principal', 'chart-main', mainInsight, 'Evolución térmica global de la sala');
+      addLandscapeChartPage('Balance térmico', 'chart-balance', balanceInsight, 'Comparación entre calor generado y enfriamiento');
+      addLandscapeChartPage('Bisección', 'chart-bisec-fn', bisecFnInsight, 'Función térmica y punto de equilibrio');
+      addLandscapeChartPage('Convergencia de la bisección', 'chart-bisec-conv', bisecConvInsight, 'Disminución del error por iteración');
+      addLandscapeChartPage('Solución EDO', 'chart-edo', edoInsight, 'Temperatura en el tiempo con RK4 y Euler');
+      addLandscapeChartPage('Comparación RK4 vs Euler', 'chart-edo-diff', edoDiffInsight, 'Diferencia numérica entre métodos');
+      addLandscapeChartPage('Integración numérica', 'chart-integ', integInsight, 'Área bajo la curva de enfriamiento');
+      addLandscapeChartPage('Diferenciación numérica', 'chart-deriv2', derivInsight, 'Tasa de cambio de temperatura');
+      addLandscapeChartPage('Costos operativos', 'chart-costos', costsInsight, 'Escenarios de enfriamiento y costo diario');
+      // Sensitivity page
+      const sensInsight = document.getElementById('insight-sens') ? document.getElementById('insight-sens').innerText : '';
+      addLandscapeChartPage('Sensibilidad T_set', 'chart-sens', sensInsight, 'Impacto de la consigna en energía y costo');
+
+      doc.addPage('a4', 'portrait');
+      pdfAddHeader(doc, 'Anexo de datos', 'Tablas resumidas para lectura rápida', doc.internal.pageSize.getWidth());
+      const annexY = 34;
+
+      if (doc.autoTable) {
+        const edoStep = Math.max(1, Math.floor(edo.times.length / 14));
+        const bisecRows = bisec && bisec.rows ? bisec.rows.map(r => [
+          r.i,
+          r.a.toFixed(4),
+          r.b.toFixed(4),
+          r.Tm.toFixed(4),
+          r.fa.toFixed(2),
+          r.fTm.toFixed(2),
+          r.err === null ? '—' : r.err.toFixed(6) + '%'
+        ]) : [];
+
+        doc.setFont('times', 'bold');
+        doc.setFontSize(12);
+        doc.text('Iteraciones de bisección', pageMargin, annexY);
+        doc.autoTable({
+          startY: annexY + 3,
+          head: [['Iter', 'a', 'b', 'Tmedio', 'f(a)', 'f(Tm)', 'Error']],
+          body: bisecRows,
+          theme: 'grid',
+          styles: { font: 'times', fontSize: 8.5, cellPadding: 1.8, textColor: 20 },
+          headStyles: { fillColor: [13, 21, 32], textColor: 255, fontStyle: 'bold', font: 'times' },
+          margin: { left: pageMargin, right: pageMargin }
+        });
+
+        const edRows = edo && edo.times ? edo.times.filter((_, i) => i % edoStep === 0).map((t, idx) => {
+          const i = Math.min(idx * edoStep, edo.times.length - 1);
+          return [
+            (edo.times[i] / 60).toFixed(1),
+            edo.rk4[i].toFixed(4),
+            edo.euler[i].toFixed(4),
+            Math.abs(edo.rk4[i] - edo.euler[i]).toFixed(6)
+          ];
+        }) : [];
+
+        doc.addPage('a4', 'portrait');
+        pdfAddHeader(doc, 'Anexo de datos', 'Muestra representativa de la evolución numérica', doc.internal.pageSize.getWidth());
+        doc.setFont('times', 'bold');
+        doc.setFontSize(12);
+        doc.text('Muestra de la EDO', pageMargin, 34);
+        doc.autoTable({
+          startY: 37,
+          head: [['t (min)', 'T_RK4 (°C)', 'T_Euler (°C)', '|Diferencia|']],
+          body: edRows,
+          theme: 'grid',
+          styles: { font: 'times', fontSize: 8.5, cellPadding: 1.8, textColor: 20 },
+          headStyles: { fillColor: [13, 21, 32], textColor: 255, fontStyle: 'bold', font: 'times' },
+          margin: { left: pageMargin, right: pageMargin }
+        });
+
+        doc.setFont('times', 'bold');
+        doc.setFontSize(12);
+        doc.text('Integración y costos', pageMargin, doc.lastAutoTable.finalY + 10);
+        doc.autoTable({
+          startY: doc.lastAutoTable.finalY + 13,
+          head: [['Método / Escenario', 'Valor 1', 'Valor 2', 'Comentario']],
+          body: [
+            ['Trapecio', `${integ ? integ.trap.toFixed(2) : '--'} J`, `${trapKWh.toFixed(4)} kWh`, 'Orden O(h²)'],
+            ['Simpson 1/3', `${integ ? integ.simp.toFixed(2) : '--'} J`, `${simpKWh.toFixed(4)} kWh`, 'Orden O(h⁴)'],
+            ['Costo total diario', costRes ? '$' + Math.round(costRes.c_total).toLocaleString('es-CO') : '--', costRes ? '$' + Math.round(costRes.c_total * 30).toLocaleString('es-CO') + ' / mes' : '--', 'Proyección financiera'],
+            ['Ahorro 18°C → 22°C', '$' + Math.round(ahorro).toLocaleString('es-CO'), '$' + Math.round(ahorro * 30).toLocaleString('es-CO') + ' / mes', 'Mejor relación costo-rendimiento']
+          ],
+          theme: 'grid',
+          styles: { font: 'times', fontSize: 8.5, cellPadding: 1.8, textColor: 20 },
+          headStyles: { fillColor: [13, 21, 32], textColor: 255, fontStyle: 'bold', font: 'times' },
+          margin: { left: pageMargin, right: pageMargin }
+        });
+
+        // Tabla de sensibilidad / ahorros
+        try {
+          const sens = computeSensitivity(state.p);
+          if (sens && sens.rows && sens.rows.length) {
+            const savRows = sens.rows.map(r => [String(r.tset) + '°C', (r.acKWh || 0).toFixed(3), r.cost_ac ? '$' + Math.round(r.cost_ac).toLocaleString('es-CO') : '--', r.cost_total ? '$' + Math.round(r.cost_total).toLocaleString('es-CO') : '--']);
+            doc.addPage('a4','portrait');
+            pdfAddHeader(doc, 'Anexo - Sensibilidad', 'Ahorros por T_set', doc.internal.pageSize.getWidth());
+            doc.autoTable({
+              startY: 36,
+              head: [['T_set','Energía AC (kWh)','Costo AC','Costo Total (COP/día)']],
+              body: savRows,
+              theme: 'grid',
+              styles: { font: 'times', fontSize: 9, cellPadding: 1.8 },
+              headStyles: { fillColor: [13,21,32], textColor: 255, fontStyle: 'bold', font: 'times' },
+              margin: { left: pageMargin, right: pageMargin }
+            });
+          }
+        } catch (e) { /* ignore annex sensitivity errors */ }
+      }
+
+      addPageFooter();
+      doc.save('thermoserver_informe_resultados.pdf');
+      document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+      const restorePanel = document.getElementById(originalPanelId);
+      if (restorePanel) restorePanel.classList.add('active');
+      const restoreChart = charts['chart-main'];
+      if (restoreChart) {
+        restoreChart.resize();
+        restoreChart.update('none');
+      }
+      globalThis.__pdfCapturePanelId = null;
+      showAlert('safe', 'Resultados exportados en PDF');
     }
   </script>
 </body>

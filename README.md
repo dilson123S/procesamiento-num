@@ -13,7 +13,7 @@ El problema central consiste en estimar una temperatura de operación que manten
 - Simulación de la evolución térmica con Euler y Runge-Kutta 4.
 - Cálculo de integración numérica con Trapecio y Simpson.
 - Estimación de derivadas numéricas para detectar picos de riesgo térmico.
-- Exportación de resultados en JSON.
+- Exportación de resultados en PDF con gráficas y tablas resumidas.
 - Persistencia de algunos ajustes en `localStorage`.
 
 ## Archivos principales

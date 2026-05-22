@@ -1,0 +1,261 @@
+--- PAGE 1 ---
+Sistema de Enfriamiento Óptimo para Salas de Servidores  |  Segundo Entregable 
+Universidad Tecnológica de Bolívar  •  Métodos Numéricos Página 1 
+ 
+ 
+ 
+SEGUNDO ENTREGABLE 
+Sistema de Enfriamiento Óptimo para Salas de Servidores 
+Modelado Numérico con Ecuaciones Diferenciales, Integración y Diferenciación 
+ 
+ 
+Integrantes: 
+Dilson Rivera Gutiérrez 
+Nilson Rivera Gutiérrez 
+ 
+Universidad Tecnológica de Bolívar 
+Ingeniería  •  Métodos Numéricos 
+Cartagena, Colombia  •  2025 
+--- PAGE 2 ---
+Sistema de Enfriamiento Óptimo para Salas de Servidores  |  Segundo Entregable 
+Universidad Tecnológica de Bolívar  •  Métodos Numéricos Página 2 
+ 
+1. INTRODUCCIÓN 
+1.1 Contexto del Problema 
+Las salas de servidores constituyen la infraestructura tecnológica crítica de instituciones 
+educativas, financieras y empresariales. En estos espacios, los equipos de cómputo operan de 
+forma ininterrumpida generando calor como subproducto inevitable de su actividad electrónica. 
+Cuando la temperatura interna supera los umbrales recomendados por estándares como ASHRAE 
+(entre 18°C y 27°C), se incrementa exponencialmente el riesgo de fallas en el hardware, reducción 
+del rendimiento, interrupciones en los servicios y pérdida de datos críticos. 
+El reto no es únicamente evitar el sobrecalentamiento: una refrigeración excesiva t ambién 
+representa un problema técnico y económico. Los sistemas de aire acondicionado consumen entre 
+el 30% y el 50% de la energía total de un centro de datos, según reportes del Lawrence Berkeley 
+National Laboratory [1]. Por tanto, enfriar más de lo neces ario eleva los costos operativos sin 
+ningún beneficio funcional adicional. 
+En el primer entregable de este proyecto se abordó el problema de encontrar la temperatura de 
+equilibrio térmico mediante el método de bisección, identificando el punto en que el calor generado 
+por los servidores se iguala a la capacidad de enfriamiento del sistema. Ese análisis estático sentó 
+las bases matemáticas del modelo. Sin embargo, la realidad térmica de una sala de servidores es 
+dinámica: la temperatura cambia continuamente en el tiempo según varía la carga de 
+procesamiento de los equipos. 
+1.2 Planteamiento del Problema Central 
+El problema que se amplía en este segundo entregable consiste en modelar y analizar el 
+comportamiento térmico de la sala de servidores a lo largo del tiempo, considerando que la carga 
+de trabajo de los servidores varía y que el sistema de enfriamiento resp onde de forma continua. 
+Específicamente, se desea: 
+• Determinar cómo evoluciona la temperatura interna de la sala en función del tiempo, 
+dado un conjunto de condiciones iniciales. 
+• Calcular la energía total disipada por el sistema de enfriamiento durante un período de 
+operación determinado. 
+• Estimar la tasa de cambio instantánea de la temperatura para detectar momentos críticos 
+de riesgo térmico. 
+ 
+Este problema no puede resolverse fácilmente de forma analítica por varias razones: la función 
+que describe la carga de los servidores no tiene una expresión cerrada simple; los coeficientes del 
+modelo cambian con el tiempo (carga variable); y la relación entre temperatura, calor generado y 
+--- PAGE 3 ---
+Sistema de Enfriamiento Óptimo para Salas de Servidores  |  Segundo Entregable 
+Universidad Tecnológica de Bolívar  •  Métodos Numéricos Página 3 
+capacidad de enfriamiento involucra términos no lineales que dificultan la integración o 
+diferenciación exacta. 
+1.3 Justificación del Uso de Métodos Numéricos 
+Los métodos numéricos representan la herramienta más adecuada para abordar este problema por 
+las siguientes razones fundamentales: 
+• Ecuaciones diferenciales ordinarias (EDO): La dinámica térmica de la sala se describe 
+naturalmente mediante una EDO de primer orden basada en el balance de energía. 
+Métodos como Euler y Runge-Kutta permiten aproximar su solución paso a paso cuando 
+no existe solución analítica en forma cerrada. 
+• Integración numérica: El cálculo de la energía total disipada requiere integrar una función 
+de potencia en el tiempo. Cuando dicha función no es integrable analíticamente o solo se 
+conoce en puntos discretos, la regla del trapecio y la regla de Simpson ofrecen 
+aproximaciones precisas y controlables. 
+• Diferenciación numérica: Para detectar en qué instante la temperatura sube más 
+rápidamente (mayor riesgo térmico), se necesita calcular la derivada de la función 
+temperatura. Las diferencias finitas permiten hacerlo a partir de datos discretos sin 
+necesidad de una expresión analítica. 
+ 
+El enfoque numérico también permite implementar el sistema como un software interactivo, donde 
+el usuario ingresa parámetros reales (número de servidores, carga, temperatura ambiente, potencia 
+del AC) y obtiene en tiempo real la evolución térmica, el consumo energético y las alertas de 
+riesgo. Esta capacidad de adaptación a datos reales es imposible con métodos puramente analíticos. 
+--- PAGE 4 ---
+Sistema de Enfriamiento Óptimo para Salas de Servidores  |  Segundo Entregable 
+Universidad Tecnológica de Bolívar  •  Métodos Numéricos Página 4 
+ 
+2. ESTADO DEL ARTE 
+2.1 Descripción del Fenómeno Estudiado 
+2.1.1 Modelo Matemático del Balance Térmico 
+El comportamiento térmico de una sala de servidores puede modelarse mediante la ley de 
+conservación de energía aplicada al volumen de aire interior. El principio fundamental establece 
+que la variación de energía interna del sistema es igual a la diferencia entre el calor aportado y el 
+calor extraído: 
+Ecuación Diferencial del Balance Térmico 
+m·c · ( dT/dt) = Q_gen(t) - Q_cool(T, t)  Donde: • T(t): temperatura interior de la sala en el 
+tiempo t [°C] • m·c: capacidad térmica del aire en la sala [J/°C] • Q_gen(t): calor generado por 
+los servidores [W] • Q_cool(T, t): capacidad de enfriamiento del sistema AC [W] 
+ 
+Esta ecuación diferencial ordinaria (EDO) de primer orden describe cómo cambia la temperatura 
+en función del tiempo. La función Q_gen(t) depende del número de servidores activos y su nivel 
+de utilización del procesador (CPU), mientras que Q_cool(T, t) depe nde de la diferencia entre la 
+temperatura actual y la temperatura objetivo del sistema de aire acondicionado [2]. 
+Cuando la carga de servidores es constante, el sistema converge hacia una temperatura de 
+equilibrio (la raíz hallada mediante bisección en el primer entregable). Sin embargo, cuando la 
+carga varía con el tiempo —lo cual es el caso real en centros de datos con picos de demanda 
+diurnos y nocturnos— la temperatura oscila y debe analizarse su dinámica completa [3]. 
+2.1.2 Modelo Extendido para el Software 
+Para el software propuesto en este proyecto, el modelo adoptado es el siguiente: 
+Función de Calor Generado 
+Q_gen(t) = N · P_server · U(t)  Donde N es el número de servidores activos, P_server es la 
+potencia máxima por servidor [W] y U(t) es el porcentaje de utilización del CPU en el tiempo 
+t (valor entre 0 y 1). 
+ 
+Función de Enfriamiento 
+Q_cool(T, t) = k_AC · (T(t) - T_set)  Donde k_AC es el coeficiente de capacidad del sistema 
+de aire acondicionado [W/°C] y T_set es la temperatura objetivo configurada en el AC. 
+ 
+--- PAGE 5 ---
+Sistema de Enfriamiento Óptimo para Salas de Servidores  |  Segundo Entregable 
+Universidad Tecnológica de Bolívar  •  Métodos Numéricos Página 5 
+La integración numérica permitirá calcular la energía total consumida o disipada durante un 
+período de operación (por ejemplo, 8 horas), mientras que la diferenciación numérica permitirá 
+identificar los instantes de mayor tasa de cambio de temperatura, que son los momentos de mayor 
+riesgo para el hardware. 
+2.2 Descripción de los Métodos Numéricos Utilizados 
+2.2.1 Ecuaciones Diferenciales Ordinarias: Método de Euler y Runge-Kutta 
+Una ecuación diferencial ordinaria (EDO) es una ecuación que relaciona una func ión con sus 
+derivadas. En el contexto de este proyecto, la EDO de balance térmico describe cómo la 
+temperatura T varía en función del tiempo t [4]. 
+El método de Euler es el más simple para resolver EDOs numéricamente. Consiste en aproximar 
+la solución avanzando en pasos discretos de tiempo Δt: 
+Fórmula de Euler 
+T(t + Δt) ≈ T(t) + Δt · f(t, T)  Donde f(t, T) = [Q_gen(t) - Q_cool(T, t)] / (m·c)  Cada paso 
+utiliza la derivada en el punto actual para estimar el siguiente valor de temperatura. 
+ 
+Sin embargo, el método de Euler acumula error con el tiempo. Para este proyecto, donde se 
+requiere mayor precisión para proteger equipos de alto valor, se ut ilizará el método de Runge -
+Kutta de cuarto orden (RK4), considerado el estándar de la industria para la simulación de sistemas 
+físicos [5]: 
+Método de Runge-Kutta de 4° Orden (RK4) 
+k1 = f(t, T) k2 = f(t + Δt/2, T + Δt·k1/2) k3 = f(t + Δt/2, T + Δt·k2/2) k4 = f(t + Δt, T + Δt·k3)  
+T(t + Δt) = T(t) + (Δt/6)·(k1 + 2k2 + 2k3 + k4)  Este método promedia cuatro estimaciones de 
+la pendiente, logrando un error de orden O(Δt⁴). 
+ 
+Característica Euler Runge-Kutta 4° 
+Orden de error O(Δt) O(Δt⁴) 
+Evaluaciones por paso 1 4 
+Estabilidad Baja (requiere Δt pequeño) Alta 
+Implementación Muy simple Moderada 
+Uso en el software Estimación rápida Solución principal 
+ 
+En el software, el usuario podrá elegir entre ambos métodos para comparar resultados y visualizar 
+la diferencia de precisión, con un paso de tiempo configurable (por defecto Δt = 60 segundos). 
+--- PAGE 6 ---
+Sistema de Enfriamiento Óptimo para Salas de Servidores  |  Segundo Entregable 
+Universidad Tecnológica de Bolívar  •  Métodos Numéricos Página 6 
+2.2.2 Integración Numérica: Regla del Trapecio y Regla de Simpson 
+La integración numérica permite calcular el valor de una integral definida cuando la función no 
+tiene primitiva analítica o cuando solo se dispone de valores discretos. En este proyecto, la 
+integración se aplicará para calcular la energía total disipada por el sistema de aire acondicionado 
+durante un período de operación [6]: 
+Energía Total Disipada 
+E_total = ∫[0 a T_final] Q_cool(t) dt  Esta integral representa el área bajo la curva de potencia 
+de enfriamiento a lo largo del tiempo, cuyo resultado se exp resa en Joules o kilovatios -hora 
+(kWh). 
+ 
+La regla del trapecio aproxima el área bajo la curva dividiendo el intervalo en n subintervalos y 
+aproximando cada uno como un trapecio: 
+Regla del Trapecio 
+∫[a a b] f(x)dx ≈ (h/2) · [f(x₀) + 2f(x₁) + 2f(x₂) + ... + 2f(xₙ₋₁) + f(xₙ)]  Donde h = (b -a)/n es el 
+ancho de cada subintervalo. El error es proporcional a h². 
+ 
+La regla de Simpson 1/3, más precisa, aproxima la curva mediante parábolas y requiere un número 
+par de subintervalos: 
+Regla de Simpson 1/3 
+∫[a a b] f(x)dx ≈ (h/3) · [f(x₀) + 4f(x₁) + 2f(x₂) + 4 f(x₃) + ... + 4f(xₙ₋₁) + f(xₙ)]  El error es 
+proporcional a h⁴, ofreciendo mayor precisión que el trapecio con el mismo número de puntos. 
+ 
+Método Error Requisito Mejor para 
+Trapecio O(h²) Cualquier n Funciones lineales o 
+datos ruidosos 
+Simpson 1/3 O(h⁴) n par Funciones suaves y 
+bien comportadas 
+Simpson 3/8 O(h⁴) n múltiplo de 3 Flexibilidad en 
+número de puntos 
+ 
+2.2.3 Diferenciación Numérica: Diferencias Finitas 
+La diferenciación numérica permite estimar la derivada de una función a partir de sus valores en 
+puntos discretos. En este proyecto, se aplicará para calcular la tasa de cambio de temperatura dT/dt, 
+lo que permite al software emitir alertas cuando la temperatura sube demasiado rápido, indicando 
+una situación de riesgo térmico inminente [4]. 
+--- PAGE 7 ---
+Sistema de Enfriamiento Óptimo para Salas de Servidores  |  Segundo Entregable 
+Universidad Tecnológica de Bolívar  •  Métodos Numéricos Página 7 
+Existen tres esquemas principales de diferencias finitas, cada uno con sus ventajas y contextos de 
+aplicación: 
+Diferencia Progresiva (Forward Difference) — Error O(h) 
+dT/dt ≈ [T(t + h) - T(t)] / h  Usa el punto actual y el siguiente. Útil al inicio de una serie de 
+datos. 
+ 
+Diferencia Centrada (Central Difference) — Error O(h²) 
+dT/dt ≈ [T(t + h) - T(t - h)] / (2h)  Usa el punto anterior y el siguiente. Más precisa, 
+recomendada para el software cuando se tienen puntos a ambos lados. 
+ 
+Diferencia Regresiva (Backward Difference) — Error O(h) 
+dT/dt ≈ [T(t) - T(t - h)] / h  Usa el punto actual y el anterior. Útil al final de una serie de datos 
+o en tiempo real. 
+ 
+El software utilizará diferencia centrada como método predeterminado por su mayor precisión 
+(O(h²) frente a O(h) de los otros dos). En los extremos del intervalo temporal, donde la diferencia 
+centrada no es aplicable, se usarán las diferencias progresiva y regresiva respectivamente. 
+2.2.4 Complementariedad con el Método de Bisección (Primer Entregable) 
+Los métodos introducidos en este entregable complementan y extienden el método de bisección 
+del primer entregable de la siguiente manera: 
+Método ¿Qué calcula? Relación con el proyecto 
+Bisección (Entregable 1) Temperatura de equilibrio 
+estático 
+Punto de partida: T_eq como 
+condición de referencia 
+RK4 / Euler Evolución de T en el tiempo Simula cómo la temperatura 
+llega (o no) a T_eq 
+Integración 
+(Trapecio/Simpson) 
+Energía total disipada Cuantifica el costo energético 
+del enfriamiento 
+Diferencias finitas Tasa de cambio de 
+temperatura 
+Detecta riesgos térmicos en 
+tiempo real 
+ 
+Esta arquitectura integrada de métodos numéricos permite construir un software completo que va 
+más allá de un simple calculador de temperatura de equilibrio: el sistema simula, monitorea, 
+cuantifica y alerta sobre el comportamiento térmico dinámico de la s ala, constituyendo una 
+herramienta de valor real para administradores de centros de datos. 
+--- PAGE 8 ---
+Sistema de Enfriamiento Óptimo para Salas de Servidores  |  Segundo Entregable 
+Universidad Tecnológica de Bolívar  •  Métodos Numéricos Página 8 
+ 
+3. REFERENCIAS BIBLIOGRÁFICAS 
+Las siguientes fuentes académicas y técnicas sustentan el marco teórico y metodológico del 
+presente proyecto: 
+ 
+[1] Masanet, E., Shehabi, A., Lei, N., Smith, S., & Koomey, J. (2020). Recalibrating global 
+data center energy-use estimates. Science, 367(6481), 984–986. 
+https://doi.org/10.1126/science.aba3758 
+[2] ASHRAE Technical Committee 9.9. (2021). Thermal Guidelines for Data Processing 
+Environments (5th ed.). American Society of Heating, Refrigerating and Air-
+Conditioning Engineers. Atlanta, GA. 
+[3] Patterson, M. K., & Fenwick, D. (2008). The State of Data Center Cooling: A Review of 
+Current Air Cooling Technology. Intel Corporation White Paper. Santa Clara, CA. 
+[4] Chapra, S. C., & Canale, R. P. (2015). Métodos Numéricos para Ingenieros (7ma ed.). 
+McGraw-Hill Education. Ciudad de México. 
+[5] Burden, R. L., & Faires, J. D. (2011). Numerical Analysis (9th ed.). Brooks/Cole, 
+Cengage Learning. Boston, MA. 
+[6] Press, W. H., Teukolsky, S. A., Vetterling, W. T., & Flannery, B. P. (2007). Numerical 
+Recipes: The Art of Scientific Computing (3rd ed.). Cambridge University Press. 
+Cambridge, UK. 
+[7] Bejan, A., Tsatsaronis, G., & Moran, M. (2017). Thermal Design and Optimization. John 
+Wiley & Sons. New Jersey, USA. 
+[8] Koomey, J., Berard, S., Sanchez, M., & Wong, H. (2011). Implications of historical 
+trends in the electrical efficiency of computing. IEEE Annals of the History of 
+Computing, 33(3), 46–54. 
